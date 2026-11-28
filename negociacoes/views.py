@@ -12,6 +12,18 @@ from .forms import MensagemForm, PropostaForm, TermosForm
 from .models import AcaoInvalida, Negociacao, Recibo
 
 
+def _local_combinado(neg):
+    """Endereço completo da outra ponta, liberado só depois do aceite (antes, só bairro e cidade).
+
+    Se quem recebe busca o material, o destino é a fornecedora; se quem fornece entrega, é a receptora.
+    """
+    if neg.status not in (Negociacao.ACEITA, Negociacao.CONCLUIDA):
+        return None
+    if neg.retirada == 'receptora':
+        return {'rotulo': 'Local da retirada', 'empresa': neg.fornecedora}
+    return {'rotulo': 'Local da entrega', 'empresa': neg.receptora}
+
+
 def _carregar(request, pk):
     """Busca a negociação e garante que só as duas empresas envolvidas acessem."""
     neg = get_object_or_404(
@@ -96,6 +108,7 @@ def detalhe(request, pk):
         'mensagens': neg.mensagens.select_related('autor'),
         'form_mensagem': MensagemForm(),
         'versao': aovivo.versao_da_negociacao(neg),
+        'local': _local_combinado(neg),
     })
 
 

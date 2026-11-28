@@ -1,3 +1,5 @@
+from urllib.parse import quote_plus
+
 from django.conf import settings
 from django.db import models
 
@@ -21,18 +23,75 @@ class Empresa(models.Model):
     cidade = models.CharField(max_length=80)
     estado = models.CharField(max_length=2, help_text='Sigla, por exemplo PE')
     telefone = models.CharField(max_length=20, blank=True)
+    cep = models.CharField('CEP', max_length=9, blank=True)
+    logradouro = models.CharField('rua ou avenida', max_length=120, blank=True)
+    numero = models.CharField('número', max_length=10, blank=True)
+    complemento = models.CharField(max_length=60, blank=True)
+    bairro = models.CharField(max_length=80, blank=True)
     latitude = models.FloatField(null=True, blank=True, editable=False)
     longitude = models.FloatField(null=True, blank=True, editable=False)
+    # True quando a localização veio do aparelho (GPS) e não da tabela de cidades
+    localizacao_precisa = models.BooleanField(default=False, editable=False)
+    # prova do aceite da Política de Privacidade (LGPD): quando e qual versão
+    privacidade_aceita_em = models.DateTimeField(null=True, blank=True, editable=False)
+    privacidade_versao = models.CharField(max_length=10, blank=True, editable=False)
     criada_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['nome']
 
     def save(self, *args, **kwargs):
-        # preenche latitude/longitude pela cidade, para calcular distâncias
-        xy = coordenadas(self.cidade, self.estado)
-        self.latitude, self.longitude = xy if xy else (None, None)
+        # Com GPS, mantém o ponto exato. Sem GPS, usa a cidade para calcular distâncias.
+        tem_gps = self.localizacao_precisa and self.latitude is not None and self.longitude is not None
+        if not tem_gps:
+            xy = coordenadas(self.cidade, self.estado)
+            self.latitude, self.longitude = xy if xy else (None, None)
+            self.localizacao_precisa = False
         super().save(*args, **kwargs)
+
+    # ---------- endereço e Google Maps ----------
+    @property
+    def endereco_aproximado(self):
+        """O que qualquer visitante pode ver: bairro e cidade, sem rua nem número."""
+        return ', '.join(p for p in [self.bairro, f'{self.cidade} - {self.estado}'] if p)
+
+    @property
+    def endereco_completo(self):
+        """Só aparece para a outra empresa depois que uma negociação é aceita."""
+        rua = ', '.join(p for p in [self.logradouro, self.numero] if p)
+        if rua and self.complemento:
+            rua += f' ({self.complemento})'
+        partes = [rua, self.bairro, f'{self.cidade} - {self.estado}', self.cep]
+        return ', '.join(p for p in partes if p)
+
+    def consulta_mapa(self, exato=False):
+        """O que vai para o Google Maps. Sem 'exato', só bairro e cidade: nunca revela rua e número."""
+        if not exato:
+            return self.endereco_aproximado
+        if self.localizacao_precisa and self.ponto:
+            return f'{self.latitude:.6f},{self.longitude:.6f}'
+        return self.endereco_completo
+
+    def url_mapa(self, exato=False):
+        """Abre o local no Google Maps (link oficial; não precisa de chave)."""
+        return 'https://www.google.com/maps/search/?api=1&query=' + quote_plus(self.consulta_mapa(exato))
+
+    def url_rota(self, exato=False):
+        """Abre o Google Maps já traçando o caminho até o local."""
+        return 'https://www.google.com/maps/dir/?api=1&destination=' + quote_plus(self.consulta_mapa(exato))
+
+    # os templates não passam argumentos, então o endereço exato ganha propriedades próprias
+    @property
+    def url_mapa_exato(self):
+        return self.url_mapa(exato=True)
+
+    @property
+    def url_rota_exata(self):
+        return self.url_rota(exato=True)
+
+    @property
+    def endereco_completo_preenchido(self):
+        return bool(self.logradouro and self.numero and self.bairro)
 
     @property
     def ponto(self):

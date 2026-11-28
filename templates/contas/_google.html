@@ -1,0 +1,12 @@
+{% load static %}
+{% if GOOGLE_CLIENT_ID %}
+<div class="google-entrar" data-url="{% url 'entrar_google' %}">
+  <div id="g_id_onload" data-client_id="{{ GOOGLE_CLIENT_ID }}" data-callback="eloGoogle" data-auto_prompt="false"></div>
+  <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signin_with" data-shape="rectangular" data-locale="pt-BR"></div>
+  <p id="google-erro" class="erro" role="alert" hidden></p>
+  <p class="ajuda">Na primeira vez, o próximo passo pede os dados da empresa e o aceite da Política de Privacidade.</p>
+  <div class="ou"><span>ou</span></div>
+</div>
+<script src="{% static 'js/google.js' %}"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endif %}

@@ -2,7 +2,7 @@
   <div>
     <h3><a href="{% url 'material_detalhe' m.pk %}">{{ m.titulo }}</a></h3>
     <p class="meta">
-      {{ m.empresa.nome }}, {{ m.empresa.cidade }}/{{ m.empresa.estado }}
+      {{ m.empresa.nome }}, {{ m.empresa.endereco_aproximado }}
       &nbsp;|&nbsp; {{ m.quantidade|floatformat:"-2" }} {{ m.get_unidade_display }}
       {% if m.frequencia != 'unica' %}({{ m.get_frequencia_display|lower }}){% endif %}
       {% if m.distancia is not None %}&nbsp;|&nbsp; {% if m.distancia < 1 %}na sua cidade{% else %}a {{ m.distancia|floatformat:0 }} km de você{% endif %}{% endif %}

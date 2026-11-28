@@ -10,6 +10,7 @@ urlpatterns = [
     path('', include('negociacoes.urls')),
     path('', include('ia.urls')),
     path('', include('pwa.urls')),
+    path('', include('ajuda.urls')),
 ]
 
 # em desenvolvimento, o Django serve as fotos enviadas

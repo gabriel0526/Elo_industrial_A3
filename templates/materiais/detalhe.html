@@ -8,7 +8,7 @@
         {% if material.intencao == 'procura' %}Procura{% else %}Oferta{% endif %}: {{ material.get_categoria_display|lower }}
       </span>
       <h1 style="margin:.6rem 0 .25rem; font-stretch:112%; font-weight:800;">{{ material.titulo }}</h1>
-      <p style="color:var(--aco); margin:0;">{{ material.empresa.nome }}, {{ material.empresa.cidade }}/{{ material.empresa.estado }}</p>
+      <p style="color:var(--aco); margin:0;">{{ material.empresa.nome }}, {{ material.empresa.endereco_aproximado }}</p>
       <dl>
         <dt>Quantidade</dt><dd>{{ material.quantidade|floatformat:"-2" }} {{ material.get_unidade_display }}</dd>
         <dt>Frequência</dt><dd>{{ material.get_frequencia_display }}</dd>
@@ -30,6 +30,17 @@
       <div><img src="{{ material.foto.url }}" alt="Foto de {{ material.titulo }}"></div>
     {% endif %}
   </div>
+
+  <section class="local-mapa" id="onde-fica">
+    <h2>Onde fica</h2>
+    <p style="margin:0;">{{ material.empresa.endereco_aproximado }}
+      {% if distancia is not None %}&nbsp;|&nbsp; {% if distancia < 1 %}na sua cidade{% else %}a {{ distancia|floatformat:0 }} km de você{% endif %}{% endif %}</p>
+    <p class="ajuda" style="margin:.2rem 0 0;">{% if dono %}É assim que as outras empresas veem o seu endereço.{% else %}O endereço completo é liberado depois que uma negociação é aceita.{% endif %}</p>
+    <div class="links">
+      <a class="btn btn-contorno" href="{{ material.empresa.url_mapa }}" target="_blank" rel="noopener noreferrer">Ver no Google Maps</a>
+      {% if not dono %}<a class="btn btn-contorno" href="{{ material.empresa.url_rota }}" target="_blank" rel="noopener noreferrer">Como chegar</a>{% endif %}
+    </div>
+  </section>
 
   <section id="combinacoes" style="margin-top:2.5rem;">
     <h2 style="font-size:1.4rem; font-stretch:112%; font-weight:800; margin:0 0 .25rem;">

@@ -5,9 +5,33 @@
   <div class="painel-topo">
     <div>
       <h1>{{ empresa.nome }}</h1>
-      <p>{{ empresa.cidade }}/{{ empresa.estado }}, {{ empresa.get_tipo_display|lower }}</p>
+      <p>{{ empresa.endereco_aproximado }}, {{ empresa.get_tipo_display|lower }}</p>
     </div>
     <a class="btn" href="{% url 'material_novo' %}">Novo material</a>
+  </div>
+
+  {% if not empresa.endereco_completo_preenchido %}
+    <div class="aviso-lgpd">
+      <strong>Complete o endereço da empresa.</strong> Ele define as distâncias e o local de retirada ou entrega quando uma negociação é aceita.
+      <a href="{% url 'minha_empresa' %}">Completar agora</a>
+    </div>
+  {% endif %}
+
+  <div class="grade-2" style="align-items:start;">
+    <fieldset class="aparencia">
+      <legend>Aparência</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="tema" value="auto"> Automático</label>
+        <label><input type="radio" name="tema" value="claro"> Claro</label>
+        <label><input type="radio" name="tema" value="escuro"> Escuro</label>
+      </div>
+      <p class="ajuda" style="margin:.5rem 0 0;">Automático segue o tema do aparelho. A escolha fica salva neste navegador.</p>
+    </fieldset>
+    <div class="aparencia" style="padding-block:.9rem;">
+      <strong>Localização</strong>
+      <p class="ajuda" style="margin:.3rem 0 .5rem;">{{ empresa.endereco_aproximado }}{% if empresa.localizacao_precisa %} (com a localização do aparelho){% endif %}</p>
+      <a class="btn btn-contorno" href="{% url 'minha_empresa' %}">Minha empresa</a>
+    </div>
   </div>
 
   {% if materiais %}

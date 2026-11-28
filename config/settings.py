@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'negociacoes',
     'ia',
     'pwa',
+    'ajuda',
 ]
 
 MIDDLEWARE = [
@@ -85,6 +86,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'negociacoes.context_processors.pendencias',
                 'ia.context_processors.ia',
+                'ajuda.context_processors.site',
             ],
         },
     },
@@ -168,8 +170,26 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
+# Login com Google. Sem GOOGLE_CLIENT_ID o botão "Entrar com o Google" não aparece.
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
+
+# Política de privacidade (LGPD): troque a versão quando o texto mudar de forma relevante.
+POLITICA_VERSAO = '1.0'
+POLITICA_DATA = '27 de novembro de 2026'
+
+# "Qualquer dúvida, ligue para ...". O padrão é a Ouvidoria da ANPD (número público). Para usar o telefone
+# da sua equipe, defina CONTATO_TELEFONE, CONTATO_NOME e CONTATO_HORARIO no .env.
+CONTATO_TELEFONE = os.environ.get('CONTATO_TELEFONE', '(61) 2017-3441')
+CONTATO_NOME = os.environ.get('CONTATO_NOME', 'Ouvidoria da ANPD')
+CONTATO_HORARIO = os.environ.get('CONTATO_HORARIO', 'dias úteis, das 9h às 12h e das 14h às 17h')
+
+# Limites do assistente de dúvidas (aberto a quem ainda não entrou): por pessoa e no site todo, por hora.
+IA_LIMITE_DUVIDAS_POR_HORA = int(os.environ.get('IA_LIMITE_DUVIDAS_POR_HORA', '15'))
+IA_LIMITE_DUVIDAS_GLOBAL = int(os.environ.get('IA_LIMITE_DUVIDAS_GLOBAL', '300'))
+
+
 # App instalável (PWA). Troque o valor quando mudar muita coisa do visual: força os aparelhos a baixar tudo de novo.
-PWA_VERSION = 'etapa6-1'
+PWA_VERSION = 'etapa9-3'
 
 
 # IA: Gemini (Google, tem plano gratuito) ou Claude (Anthropic). Sem nenhuma chave, o site funciona

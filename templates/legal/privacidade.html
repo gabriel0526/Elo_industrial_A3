@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block titulo %}Política de Privacidade | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="container texto-legal" style="padding-block:2rem 3rem;">
+  <h1>Política de Privacidade</h1>
+  <p class="ajuda">Versão {{ POLITICA_VERSAO }}, atualizada em {{ POLITICA_DATA }}. Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).</p>
+
+  <aside class="aviso-lgpd">
+    <strong>Em resumo:</strong> pedimos só os dados necessários para conectar empresas, mostramos o seu endereço completo apenas a quem negocia com você
+    depois do aceite, não vendemos dados e você pode pedir acesso, correção ou exclusão quando quiser.
+    {% include '_contato.html' %}
+  </aside>
+
+  <h2>1. Quem é o responsável</h2>
+  <p>O Elo Industrial é um marketplace de resíduos industriais desenvolvido como projeto acadêmico. A equipe do projeto é a controladora dos dados tratados aqui
+  e atende pelo contato indicado no fim desta página.</p>
+
+  <h2>2. Quais dados coletamos</h2>
+  <ul>
+    <li><strong>Conta:</strong> e-mail e senha. A senha é guardada de forma protegida (hash) e nunca em texto aberto.</li>
+    <li><strong>Empresa:</strong> nome, tipo de atuação, telefone (opcional) e endereço: CEP, rua, número, complemento, bairro, cidade e estado.</li>
+    <li><strong>Localização do aparelho (GPS):</strong> somente se você clicar em "Usar minha localização atual" e permitir no navegador. Você pode removê-la quando quiser em "Minha empresa".</li>
+    <li><strong>Anúncios:</strong> título, descrição, quantidades, preços e fotos que você publicar.</li>
+    <li><strong>Negociações:</strong> propostas, mensagens, confirmações de entrega e recibos.</li>
+    <li><strong>Login com Google:</strong> o e-mail verificado e o nome que o Google informa. Nós não recebemos a sua senha do Google.</li>
+    <li><strong>Aceite desta política:</strong> guardamos a data e a versão que você aceitou.</li>
+    <li><strong>Recursos de IA:</strong> os textos que você digita nesses recursos (veja o item 4).</li>
+  </ul>
+
+  <h2>3. Para que usamos e em qual base legal</h2>
+  <ul>
+    <li>Criar a conta, publicar anúncios, negociar e emitir recibos: execução do serviço que você pediu (LGPD, art. 7º, V).</li>
+    <li>Calcular distâncias, sugerir combinações e abrir o endereço no Google Maps: execução do serviço. O uso do GPS do aparelho depende do seu consentimento (art. 7º, I), que você pode retirar.</li>
+    <li>Registrar o aceite desta política: consentimento (art. 7º, I).</li>
+    <li>Manter a segurança e evitar fraudes e abusos: legítimo interesse (art. 7º, IX).</li>
+    <li>Cumprir obrigações legais e proteger direitos em caso de disputa (art. 7º, II e VI).</li>
+  </ul>
+
+  <h2>4. Com quem compartilhamos</h2>
+  <ul>
+    <li><strong>Outras empresas da plataforma:</strong> veem o nome da empresa, o bairro e a cidade, e os seus anúncios. O <strong>endereço completo</strong> só é mostrado à outra empresa
+    de uma negociação depois que os termos são aceitos, para combinar a retirada ou a entrega. O telefone cadastrado não é exibido a outras empresas.</li>
+    <li><strong>Google:</strong> quando você usa "Entrar com o Google" ou clica em "Ver no Google Maps" ou "Como chegar", o endereço (ou o ponto) é aberto no Google Maps, que trata esses dados segundo a política dele e pode usar cookies próprios. Só clicando o Google recebe a informação; antes do aceite da negociação, o link usa apenas bairro e cidade.
+    <li><strong>ViaCEP:</strong> ao digitar o CEP, o seu navegador consulta o serviço público ViaCEP para preencher o endereço.</li>
+    <li><strong>Provedores de IA (Google Gemini ou Anthropic Claude):</strong> quando você usa o preenchimento de anúncio, a sugestão de mensagem ou o assistente de dúvidas,
+    enviamos o texto digitado e, na sugestão de mensagem, um resumo da negociação (sem telefone nem e-mail). No plano gratuito do Gemini, o Google informa que o conteúdo
+    pode ser usado para melhorar os produtos dele. <strong>Evite escrever dados pessoais ou sigilosos nesses campos.</strong></li>
+    <li>Não vendemos nem alugamos os seus dados.</li>
+  </ul>
+
+  <h2>5. Cookies e armazenamento no navegador</h2>
+  <p>Usamos o cookie de sessão (para manter você logado) e o de segurança do formulário (CSRF). A escolha de tema claro ou escuro fica guardada no próprio navegador.
+  Não usamos cookies de publicidade.</p>
+
+  <h2>6. Por quanto tempo guardamos</h2>
+  <p>Enquanto a conta existir. Recibos e registros de negociação podem ser mantidos pelo tempo necessário para cumprir obrigações legais e resguardar direitos das empresas envolvidas.
+  Neste protótipo, a exclusão da conta é feita a pedido, pelo contato abaixo.</p>
+
+  <h2>7. Os seus direitos (LGPD, art. 18)</h2>
+  <p>Você pode pedir: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre com quem compartilhamos;
+  e retirar o consentimento. Você mesmo corrige nome, endereço e telefone em <strong>Painel &gt; Minha empresa</strong>. Os demais pedidos são feitos pelo contato abaixo.</p>
+
+  <h2>8. Segurança</h2>
+  <p>Senhas protegidas por hash; cada negociação e cada recibo só aparecem para as duas empresas envolvidas; limites de uso nos recursos de IA; e envio de dados por conexão segura (HTTPS) quando o site está publicado.
+  Nenhum sistema é totalmente livre de riscos, e vamos avisar quando houver incidente relevante, como a lei exige.</p>
+
+  <h2>9. Crianças e adolescentes</h2>
+  <p>O serviço é voltado a empresas e não é destinado a menores de 18 anos.</p>
+
+  <h2>10. Contato</h2>
+  <p>{% include '_contato.html' %}</p>
+  <p>Se o seu pedido não for atendido por nós, você pode apresentar uma petição à Autoridade Nacional de Proteção de Dados (ANPD) em
+  <a href="https://www.gov.br/anpd/pt-br/canais_atendimento/cidadao-titular-de-dados/denuncia-peticao-de-titular" target="_blank" rel="noopener">gov.br/anpd</a>.
+  A ANPD pede que o pedido tenha sido feito antes ao controlador.</p>
+
+  <p style="margin-top:2rem;"><a class="btn btn-contorno" href="{% url 'duvidas' %}">Ir para a central de dúvidas</a></p>
+</div>
+{% endblock %}

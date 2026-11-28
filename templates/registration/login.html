@@ -2,7 +2,9 @@
 {% block titulo %}Entrar | Elo Industrial{% endblock %}
 {% block conteudo %}
 <div class="cartao estreito">
+  {% include '_aviso_lgpd.html' %}
   <h1>Entrar</h1>
+  {% include 'contas/_google.html' %}
   <form method="post" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="erro-geral">E-mail ou senha incorretos. Confira e tente de novo.</div>{% endif %}
@@ -13,5 +15,6 @@
       <a href="{% url 'cadastro' %}">Ainda não tenho conta</a>
     </div>
   </form>
+  <p class="ajuda" style="margin-top:1rem;">Dúvidas sobre como usar? Veja a <a href="{% url 'duvidas' %}">central de dúvidas</a>.</p>
 </div>
 {% endblock %}

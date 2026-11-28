@@ -1,3 +1,5 @@
 Django>=5.0,<6
 Pillow
 anthropic>=0.40
+google-auth>=2.30
+requests>=2.31

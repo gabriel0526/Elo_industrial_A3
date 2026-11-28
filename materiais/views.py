@@ -4,13 +4,23 @@ from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from contas.decorators import empresa_obrigatoria
+from contas.forms import LAT_BRASIL, LNG_BRASIL
 from negociacoes.models import Negociacao
 
 from .forms import FiltroForm, MaterialForm
+from .geo import distancia_km
 from .match import combinacoes_para
 from .models import Material
 
 POR_PAGINA = 10
+
+
+def _coordenada(texto, limites):
+    try:
+        valor = float(str(texto).replace(',', '.'))
+    except (TypeError, ValueError):
+        return None
+    return valor if limites[0] <= valor <= limites[1] else None
 
 
 def home(request):
@@ -89,11 +99,13 @@ def material_detalhe(request, pk):
             material=material, proponente=empresa, status__in=[Negociacao.ABERTA, Negociacao.ACEITA]
         ).first()
 
+    dono = bool(empresa and material.empresa_id == empresa.pk)
     return render(request, 'materiais/detalhe.html', {
         'material': material,
         'combinacoes': combinacoes,
-        'dono': bool(empresa and material.empresa_id == empresa.pk),
+        'dono': dono,
         'minha_negociacao': minha_negociacao,
+        'distancia': empresa.distancia_ate(material.empresa) if empresa and not dono else None,
     })
 
 
@@ -118,17 +130,20 @@ def buscar(request):
     if filtros.get('estado'):
         anuncios = anuncios.filter(empresa__estado__iexact=filtros['estado'])
 
-    # distância até a empresa de quem está logado (quando dá para calcular)
+    # "Perto de onde?": do aparelho (GPS), se a pessoa permitiu; senão, do endereço da empresa logada
     minha_empresa = getattr(request.user, 'empresa', None) if request.user.is_authenticated else None
-    anuncios = list(anuncios)
-    if minha_empresa:
-        for m in anuncios:
-            m.distancia = minha_empresa.distancia_ate(m.empresa)
-    else:
-        for m in anuncios:
-            m.distancia = None
+    origem, origem_rotulo, usando_gps = None, '', False
+    lat, lng = _coordenada(filtros.get('lat'), LAT_BRASIL), _coordenada(filtros.get('lng'), LNG_BRASIL)
+    if lat is not None and lng is not None:
+        origem, origem_rotulo, usando_gps = (lat, lng), 'a sua localização atual', True
+    elif minha_empresa and minha_empresa.ponto:
+        origem, origem_rotulo = minha_empresa.ponto, minha_empresa.endereco_aproximado
 
-    if filtros.get('ordem') == 'proximos' and minha_empresa:
+    anuncios = list(anuncios)
+    for m in anuncios:
+        m.distancia = distancia_km(origem, m.empresa.ponto) if origem and m.empresa.ponto else None
+
+    if filtros.get('ordem') == 'proximos' and origem:
         # quem não tem distância calculável vai para o fim da lista
         anuncios.sort(key=lambda m: (m.distancia is None, m.distancia or 0))
 
@@ -139,6 +154,8 @@ def buscar(request):
     consulta.pop('pagina', None)
     so_filtros = consulta.copy()
     so_filtros.pop('ordem', None)
+    so_filtros.pop('lat', None)
+    so_filtros.pop('lng', None)
 
     return render(request, 'materiais/buscar.html', {
         'form': form,
@@ -146,5 +163,7 @@ def buscar(request):
         'total': len(anuncios),
         'consulta': consulta.urlencode(),
         'tem_filtro': any(v for v in so_filtros.values()),
-        'proximos_disponivel': bool(minha_empresa and minha_empresa.ponto),
+        'proximos_disponivel': bool(origem),
+        'origem_rotulo': origem_rotulo,
+        'usando_gps': usando_gps,
     })

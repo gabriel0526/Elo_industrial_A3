@@ -21,6 +21,16 @@ EMPRESAS = [
     ('Metalúrgica Bahia', 'ambos', 'Salvador', 'BA'),
 ]
 
+# endereços fictícios, só para a demonstração: nome -> (CEP, rua, número, bairro)
+ENDERECOS = {
+    'Marcenaria Boa Madeira': ('50790-000', 'Rua das Oficinas', '120', 'Imbiribeira'),
+    'Briquetes Nordeste': ('53080-000', 'Avenida do Distrito', '450', 'Rio Doce'),
+    'Plásticos Suape': ('55590-000', 'Rodovia do Polo', 's/n', 'Distrito Industrial'),
+    'Reciclagem Caruaru': ('55012-000', 'Rua da Reciclagem', '88', 'Distrito Industrial'),
+    'Têxtil Agreste': ('55014-000', 'Avenida das Confecções', '300', 'Centro'),
+    'Metalúrgica Bahia': ('41200-000', 'Rua do Aço', '700', 'Aeroporto'),
+}
+
 # (empresa, intenção, categoria, título, quantidade, unidade, frequência, modalidade, preço)
 ANUNCIOS = [
     (0, 'oferta', 'madeira', 'Apara de madeira (MDF e pinus)', 300, 'kg', 'semanal', 'venda', '0.40'),
@@ -49,6 +59,10 @@ class Command(BaseCommand):
                 usuario=usuario,
                 defaults={'nome': nome, 'tipo': tipo, 'cidade': cidade, 'estado': estado},
             )
+            cep, rua, numero, bairro = ENDERECOS[nome]
+            if not empresa.logradouro:   # completa empresas de exemplo criadas em versões antigas
+                empresa.cep, empresa.logradouro, empresa.numero, empresa.bairro = cep, rua, numero, bairro
+                empresa.save()
             empresas.append(empresa)
 
         novos = 0

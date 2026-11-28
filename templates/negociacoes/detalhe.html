@@ -66,6 +66,19 @@
       {% else %}
         <p class="aviso">Esta negociação foi encerrada.</p>
       {% endif %}
+      {% if local %}
+      <div class="local-mapa">
+        <h2>{{ local.rotulo }}</h2>
+        <p style="margin:0;"><strong>{{ local.empresa.nome }}</strong><br>
+          {% if local.empresa.endereco_completo_preenchido %}{{ local.empresa.endereco_completo }}{% else %}A empresa ainda não informou o endereço completo. Combinem pela conversa.{% endif %}</p>
+        {% if local.empresa.endereco_completo_preenchido %}
+          <div class="links">
+            <a class="btn btn-contorno" href="{{ local.empresa.url_mapa_exato }}" target="_blank" rel="noopener noreferrer">Ver no Google Maps</a>
+            <a class="btn btn-contorno" href="{{ local.empresa.url_rota_exata }}" target="_blank" rel="noopener noreferrer">Como chegar</a>
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
       </div>
     </section>
 

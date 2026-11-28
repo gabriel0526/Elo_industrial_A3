@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}Dúvidas | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="container" style="padding-block:2rem 3rem;">
+  <h1>Central de dúvidas</h1>
+  <p>Perguntas comuns sobre como usar o Elo Industrial.</p>
+
+  {% if ia_ativa %}
+  <section class="caixa-ia" id="assistente" data-url="{% url 'duvidas_perguntar' %}">
+    <label for="pergunta"><strong>Pergunte ao assistente</strong> (IA)</label>
+    <textarea id="pergunta" rows="2" maxlength="{{ max_pergunta }}" placeholder="Ex.: como posto um material para venda?"></textarea>
+    <div class="linha-ia">
+      <button class="btn" type="button" id="perguntar">Perguntar</button>
+      <span id="assistente-status" role="status" aria-live="polite"></span>
+    </div>
+    <div id="resposta" class="resposta-ia" role="region" aria-live="polite" hidden></div>
+    <p class="ajuda">A IA responde com base nas perguntas abaixo e pode errar. Não escreva dados pessoais ou sigilosos. Se não resolver, use o telefone no fim da página.</p>
+  </section>
+  {% endif %}
+
+  {% for titulo, itens in secoes %}
+    <h2 class="subtitulo">{{ titulo }}</h2>
+    <div class="faq">
+      {% for pergunta, resposta in itens %}
+        <details>
+          <summary>{{ pergunta }}</summary>
+          <p>{{ resposta }}</p>
+        </details>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <div class="aviso-lgpd" style="margin-top:2rem;">
+    {% include '_contato.html' %}
+    Sobre os seus dados, leia a <a href="{% url 'privacidade' %}">Política de Privacidade</a>.
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if ia_ativa %}<script src="{% static 'js/duvidas.js' %}" defer></script>{% endif %}{% endblock %}

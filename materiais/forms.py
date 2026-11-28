@@ -44,3 +44,6 @@ class FiltroForm(forms.Form):
     cidade = forms.CharField(required=False)
     estado = forms.CharField(required=False, max_length=2)
     ordem = forms.ChoiceField(label='Ordenar por', required=False, choices=ORDENS)
+    # localização do aparelho (botão "Usar minha localização"); só vale se for um ponto dentro do Brasil
+    lat = forms.CharField(required=False, widget=forms.HiddenInput)
+    lng = forms.CharField(required=False, widget=forms.HiddenInput)

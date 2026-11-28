@@ -14,4 +14,7 @@ urlpatterns = [
         name='login',
     ),
     path('sair/', auth_views.LogoutView.as_view(), name='logout'),
+    path('entrar/google/', views.entrar_google, name='entrar_google'),
+    path('cadastro/completar/', views.completar_cadastro, name='completar_cadastro'),
+    path('conta/empresa/', views.minha_empresa, name='minha_empresa'),
 ]
