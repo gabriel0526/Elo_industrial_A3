@@ -1,0 +1,27 @@
+{% extends 'layouts/public.html' %}
+{% block titulo %}Sobre nós | Elo Industrial{% endblock %}
+{% block conteudo %}
+{% include 'publico/_cabecalho.html' with eyebrow='Sobre nós' titulo_pagina='Uma plataforma para o resíduo de uma empresa virar a matéria-prima de outra' lead='O Elo Industrial nasceu para resolver uma desconexão comum na indústria: há empresas que precisam dar destino a resíduos e há empresas que compram matéria-prima nova para fazer o mesmo produto.' %}
+<section class="secao-pagina">
+  <div class="largura grade-sobre">
+    <div>
+      <p>A plataforma aproxima esses dois lados e organiza a negociação do começo ao fim: o anúncio, a busca por proximidade, a proposta com o valor claro, a confirmação da entrega e o recibo.</p>
+      <p>É um projeto acadêmico, desenvolvido na disciplina de Exploração Digital, que trata a economia circular como um problema de informação: muitas vezes o material existe, mas quem precisa dele não sabe onde procurar.</p>
+      <h2 class="subtitulo">Para quem é</h2>
+      <div class="lista-cartoes">
+        <div class="cartao-simples"><h3>Compras e suprimentos</h3><p>Encontre insumos alternativos e reduza o custo de aquisição sem abrir mão da procedência.</p></div>
+        <div class="cartao-simples"><h3>Equipes comerciais</h3><p>Transforme resíduos e excedentes em novas oportunidades de receita para a empresa.</p></div>
+        <div class="cartao-simples"><h3>Donos e diretores</h3><p>Acompanhe, em um só lugar, o que foi negociado, entregue e o valor movimentado.</p></div>
+      </div>
+    </div>
+    <aside>
+      <div class="lista-cartoes">
+        <div class="cartao-simples"><h3>Negociação registrada</h3><p>Cada proposta, termo e confirmação fica no histórico.</p></div>
+        <div class="cartao-simples"><h3>Decisão com dados</h3><p>O painel de Resultados mostra o material entregue e recebido, os valores e a estimativa de economia.</p></div>
+        <div class="cartao-simples"><h3>Localização com privacidade</h3><p>Quem não negocia com você vê só o bairro e a cidade. O endereço completo é liberado depois do aceite.</p></div>
+      </div>
+      <div class="proposito-cartao"><p class="eyebrow-claro">Propósito</p><p class="proposito-texto">&ldquo;Conectando resíduos a oportunidades.&rdquo;</p></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

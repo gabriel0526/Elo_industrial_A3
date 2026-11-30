@@ -1,0 +1,21 @@
+{% extends 'layouts/public.html' %}
+{% block titulo %}Como funciona | Elo Industrial{% endblock %}
+{% block conteudo %}
+{% include 'publico/_cabecalho.html' with eyebrow='Como funciona' titulo_pagina='Do cadastro ao recibo, em seis passos' lead='O Elo Industrial organiza a negociação de resíduos industriais do começo ao fim, entre empresas.' %}
+<section class="secao-pagina">
+  <div class="largura largura-texto">
+    <ol class="passos">
+      <li><span class="passo-num">1</span><div><h2>Crie a conta da empresa</h2><p>Informe o nome, o que a empresa faz na plataforma e o endereço. O CNPJ é opcional e pode ser preenchido depois.</p></div></li>
+      <li><span class="passo-num">2</span><div><h2>Anuncie ou procure</h2><p>Publique uma oferta (você tem o material) ou uma procura (você precisa dele): categoria, quantidade, unidade, frequência, venda ou doação e, se quiser, uma foto.</p></div></li>
+      <li><span class="passo-num">3</span><div><h2>Encontre a outra ponta</h2><p>Busque por categoria, cidade e proximidade. Em cada anúncio, o sistema sugere as combinações mais compatíveis, com uma nota de 0 a 100 e os motivos.</p></div></li>
+      <li><span class="passo-num">4</span><div><h2>Negocie com clareza</h2><p>Envie uma proposta com a quantidade e o preço de 1 unidade. O total é calculado na hora. As empresas podem aceitar, fazer contraproposta ou recusar, e conversar pela própria negociação.</p></div></li>
+      <li><span class="passo-num">5</span><div><h2>Combine a logística</h2><p>Depois que os termos são aceitos, o endereço completo da outra empresa é liberado para a retirada ou a entrega.</p></div></li>
+      <li><span class="passo-num">6</span><div><h2>Confirme a entrega e receba o recibo</h2><p>Quando as duas empresas confirmam a entrega, o recibo digital é emitido e enviado por e-mail. O histórico e os resultados ficam no painel.</p></div></li>
+    </ol>
+    <div class="acoes" style="margin-top:2rem;">
+      <a class="btn" href="{% if empresa_logada %}{% url 'material_novo' %}{% else %}{% url 'cadastro' %}{% endif %}">{% if empresa_logada %}Criar anúncio{% else %}Criar conta da empresa{% endif %}</a>
+      <a class="btn btn-contorno" href="{% url 'duvidas' %}">Central de dúvidas</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

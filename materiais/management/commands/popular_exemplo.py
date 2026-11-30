@@ -31,6 +31,15 @@ ENDERECOS = {
     'Metalúrgica Bahia': ('41200-000', 'Rua do Aço', '700', 'Aeroporto'),
 }
 
+SETORES = {
+    'Marcenaria Boa Madeira': 'Marcenaria e móveis',
+    'Briquetes Nordeste': 'Energia e biomassa',
+    'Plásticos Suape': 'Indústria de plásticos',
+    'Reciclagem Caruaru': 'Reciclagem',
+    'Têxtil Agreste': 'Confecção e têxtil',
+    'Metalúrgica Bahia': 'Metalurgia',
+}
+
 # (empresa, intenção, categoria, título, quantidade, unidade, frequência, modalidade, preço)
 ANUNCIOS = [
     (0, 'oferta', 'madeira', 'Apara de madeira (MDF e pinus)', 300, 'kg', 'semanal', 'venda', '0.40'),
@@ -62,6 +71,9 @@ class Command(BaseCommand):
             cep, rua, numero, bairro = ENDERECOS[nome]
             if not empresa.logradouro:   # completa empresas de exemplo criadas em versões antigas
                 empresa.cep, empresa.logradouro, empresa.numero, empresa.bairro = cep, rua, numero, bairro
+                empresa.save()
+            if not empresa.setor:
+                empresa.setor = SETORES[nome]
                 empresa.save()
             empresas.append(empresa)
 

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ empresa_perfil.nome }} | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="pagina largura-conteudo">
+  <section class="painel-card perfil-cabecalho">
+    {% if empresa_perfil.logo %}<img class="avatar avatar-enorme" src="{{ empresa_perfil.logo.url }}" alt="Logotipo de {{ empresa_perfil.nome }}">{% else %}<span class="avatar avatar-enorme">{{ empresa_perfil.iniciais }}</span>{% endif %}
+    <div>
+      <h1>{{ empresa_perfil.nome }}</h1>
+      <p class="sub">{{ empresa_perfil.get_tipo_display }}{% if empresa_perfil.setor %} &middot; {{ empresa_perfil.setor }}{% endif %}</p>
+      <p class="sub">{{ empresa_perfil.endereco_aproximado }}</p>
+      {% if empresa_perfil.site %}<p><a href="{{ empresa_perfil.site }}" target="_blank" rel="noopener noreferrer nofollow">{{ empresa_perfil.site }}</a></p>{% endif %}
+    </div>
+  </section>
+
+  <h2 class="subtitulo">Anúncios ativos</h2>
+  {% if anuncios %}
+    <div class="grade-cards">{% for m in anuncios %}{% include '_card_material.html' %}{% endfor %}</div>
+  {% else %}
+    <div class="vazio"><p>Esta empresa não tem anúncios ativos no momento.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

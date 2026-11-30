@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titulo %}Excluir do histórico | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="cartao estreito">
+  <h1>Excluir do meu histórico</h1>
+  <p>Você vai excluir <strong>{{ neg.material.titulo }}</strong> (negociação com {{ outra.nome }}) do seu histórico.</p>
+  <ul class="aviso-lista">
+    <li>Ela sai da sua lista de negociações{% if neg.status == 'concluida' %}, dos seus Resultados e do CSV, e o recibo {{ neg.recibo.codigo }} deixa de abrir para você{% endif %}.</li>
+    <li><strong>{{ outra.nome }} continua com a cópia dela.</strong></li>
+    <li>Quando as duas empresas excluem, a conversa é apagada em definitivo. Os dados do recibo (código e valores) podem ser mantidos pela plataforma por obrigação legal e para a defesa de direitos.</li>
+    <li>Não dá para desfazer.</li>
+  </ul>
+  {% if neg.status == 'concluida' %}
+    <p class="aviso">Precisa guardar o recibo? <a href="{% url 'recibo' neg.recibo.pk %}">Abra o recibo</a> para imprimir ou salvar em PDF, ou <a href="{% url 'resultados_exportar' %}?periodo=tudo">baixe o histórico em CSV</a>, antes de excluir.</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="rodape-form">
+      <button class="btn btn-perigo" type="submit">Excluir do meu histórico</button>
+      <a href="{% url 'negociacao_detalhe' neg.pk %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

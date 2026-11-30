@@ -63,7 +63,7 @@ def sugerir_mensagem(request, pk):
         .filter(pk=pk).first()
     )
     # quem não participa recebe o mesmo 404 de uma negociação que não existe
-    if neg is None or not neg.participa(request.empresa):
+    if neg is None or not neg.acessivel_por(request.empresa):
         return JsonResponse({'erro': 'Negociação não encontrada.'}, status=404)
     if not neg.ativa:
         return JsonResponse({'erro': 'Esta negociação está encerrada.'}, status=400)

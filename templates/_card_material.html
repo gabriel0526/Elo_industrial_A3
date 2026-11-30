@@ -1,0 +1,23 @@
+{# Cartão de anúncio: usado na busca, na página inicial e no perfil público. Variável: m (Material) #}
+<article class="card-material{% if m.intencao == 'procura' %} procura{% endif %}">
+  <a class="card-material__img" href="{% url 'material_detalhe' m.pk %}" tabindex="-1" aria-hidden="true">
+    {% if m.foto %}<img src="{{ m.foto.url }}" alt="" loading="lazy">{% else %}<span class="card-material__ph">{% include 'layouts/_icone.html' with nome=m.categoria %}</span>{% endif %}
+    <span class="card-material__selos">
+      <span class="selo {% if m.intencao == 'procura' %}procura{% endif %}">{% if m.intencao == 'procura' %}Procura{% else %}Oferta{% endif %}</span>
+    </span>
+  </a>
+  <div class="card-material__corpo">
+    <p class="card-material__cat">{{ m.get_categoria_display }}</p>
+    <h3><a href="{% url 'material_detalhe' m.pk %}">{{ m.titulo }}</a></h3>
+    {% if m.descricao %}<p class="card-material__desc">{{ m.descricao|truncatewords:20 }}</p>{% endif %}
+    <p class="card-material__empresa">{{ m.empresa.nome }}, {{ m.empresa.endereco_aproximado }}{% if m.distancia is not None %} &middot; {% if m.distancia < 1 %}na sua cidade{% else %}a {{ m.distancia|floatformat:0 }} km de você{% endif %}{% endif %}</p>
+    <div class="card-material__valor">
+      <strong>{{ m.quantidade_curta }}</strong>
+      <span class="card-material__preco">{{ m.preco_curto }}</span>
+    </div>
+    <div class="chips">
+      <span class="chip">{{ m.get_frequencia_display }}</span>
+      <span class="chip">{{ m.get_modalidade_display }}</span>
+    </div>
+  </div>
+</article>

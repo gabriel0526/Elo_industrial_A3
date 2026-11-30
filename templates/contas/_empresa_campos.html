@@ -1,27 +1,4 @@
 {% include '_campo.html' with campo=form.nome %}
 {% include '_campo.html' with campo=form.tipo %}
-<fieldset class="endereco" data-localizacao>
-  <legend>Onde a empresa fica</legend>
-  <p class="ajuda">Quem ainda não negociou com você vê só o bairro e a cidade. O endereço completo aparece para a outra empresa somente depois que uma negociação é aceita.</p>
-  <div class="grade-2">
-    <div>{% include '_campo.html' with campo=form.cep %}<p id="cep-status" class="ajuda" role="status" aria-live="polite"></p></div>
-    {% include '_campo.html' with campo=form.numero %}
-  </div>
-  {% include '_campo.html' with campo=form.logradouro %}
-  <div class="grade-2">
-    {% include '_campo.html' with campo=form.complemento %}
-    {% include '_campo.html' with campo=form.bairro %}
-  </div>
-  <div class="grade-2">
-    {% include '_campo.html' with campo=form.cidade %}
-    {% include '_campo.html' with campo=form.estado %}
-  </div>
-  <div class="gps">
-    <button type="button" class="btn btn-contorno" id="usar-gps">Usar minha localização atual</button>
-    <button type="button" class="btn-link" id="remover-gps" hidden>Remover</button>
-    <span id="gps-status" role="status" aria-live="polite"></span>
-    <p class="ajuda">Opcional. Deixa as distâncias mais exatas. O navegador vai pedir a sua permissão e a localização só é usada para isso.</p>
-  </div>
-  {{ form.latitude }}{{ form.longitude }}
-</fieldset>
+{% include 'contas/_empresa_endereco.html' %}
 {% include '_campo.html' with campo=form.telefone %}

@@ -17,8 +17,8 @@
 
   <h2>2. Quais dados coletamos</h2>
   <ul>
-    <li><strong>Conta:</strong> e-mail e senha. A senha é guardada de forma protegida (hash) e nunca em texto aberto.</li>
-    <li><strong>Empresa:</strong> nome, tipo de atuação, telefone (opcional) e endereço: CEP, rua, número, complemento, bairro, cidade e estado.</li>
+    <li><strong>Conta:</strong> e-mail e senha. A senha é guardada de forma protegida (hash) e nunca em texto aberto. O e-mail também é usado para enviar o recibo quando uma negociação é concluída.</li>
+    <li><strong>Empresa:</strong> nome, tipo de atuação, telefone (opcional) e endereço: CEP, rua, número, complemento, bairro, cidade e estado. Opcionalmente, CNPJ, setor de atuação, site e logotipo.</li>
     <li><strong>Localização do aparelho (GPS):</strong> somente se você clicar em "Usar minha localização atual" e permitir no navegador. Você pode removê-la quando quiser em "Minha empresa".</li>
     <li><strong>Anúncios:</strong> título, descrição, quantidades, preços e fotos que você publicar.</li>
     <li><strong>Negociações:</strong> propostas, mensagens, confirmações de entrega e recibos.</li>
@@ -38,13 +38,14 @@
 
   <h2>4. Com quem compartilhamos</h2>
   <ul>
-    <li><strong>Outras empresas da plataforma:</strong> veem o nome da empresa, o bairro e a cidade, e os seus anúncios. O <strong>endereço completo</strong> só é mostrado à outra empresa
+    <li><strong>Outras empresas e visitantes:</strong> veem o nome da empresa, o bairro e a cidade, os seus anúncios e, no perfil público, o logotipo, o setor e o site, se você informar. O CNPJ e o telefone <strong>não</strong> são exibidos. O <strong>endereço completo</strong> só é mostrado à outra empresa
     de uma negociação depois que os termos são aceitos, para combinar a retirada ou a entrega. O telefone cadastrado não é exibido a outras empresas.</li>
-    <li><strong>Google:</strong> quando você usa "Entrar com o Google" ou clica em "Ver no Google Maps" ou "Como chegar", o endereço (ou o ponto) é aberto no Google Maps, que trata esses dados segundo a política dele e pode usar cookies próprios. Só clicando o Google recebe a informação; antes do aceite da negociação, o link usa apenas bairro e cidade.
+    <li><strong>Google:</strong> quando você usa "Entrar com o Google" ou clica em "Ver no Google Maps" ou "Como chegar", o endereço (ou o ponto) é aberto no Google Maps, que trata esses dados segundo a política dele e pode usar cookies próprios. Só clicando o Google recebe a informação; antes do aceite da negociação, o link usa apenas bairro e cidade.</li>
     <li><strong>ViaCEP:</strong> ao digitar o CEP, o seu navegador consulta o serviço público ViaCEP para preencher o endereço.</li>
     <li><strong>Provedores de IA (Google Gemini ou Anthropic Claude):</strong> quando você usa o preenchimento de anúncio, a sugestão de mensagem ou o assistente de dúvidas,
     enviamos o texto digitado e, na sugestão de mensagem, um resumo da negociação (sem telefone nem e-mail). No plano gratuito do Gemini, o Google informa que o conteúdo
     pode ser usado para melhorar os produtos dele. <strong>Evite escrever dados pessoais ou sigilosos nesses campos.</strong></li>
+    <li><strong>Serviço de e-mail:</strong> o recibo de uma negociação concluída é enviado ao e-mail da conta das duas empresas, por meio do provedor de e-mail configurado pela equipe. A mensagem leva o código do recibo, os nomes e cidades das duas empresas, o material, a quantidade, os valores e a logística, e não leva telefone nem endereço.</li>
     <li>Não vendemos nem alugamos os seus dados.</li>
   </ul>
 
@@ -55,10 +56,13 @@
   <h2>6. Por quanto tempo guardamos</h2>
   <p>Enquanto a conta existir. Recibos e registros de negociação podem ser mantidos pelo tempo necessário para cumprir obrigações legais e resguardar direitos das empresas envolvidas.
   Neste protótipo, a exclusão da conta é feita a pedido, pelo contato abaixo.</p>
+  <p>Você mesmo pode <strong>excluir negociações encerradas ou concluídas do seu histórico</strong> (em Negociações). A outra empresa continua com a cópia dela.
+  Quando as duas empresas excluem uma negociação, a conversa é apagada em definitivo; os dados do recibo (código e valores) podem ser mantidos pelo tempo necessário
+  para cumprir obrigações legais e resguardar direitos.</p>
 
   <h2>7. Os seus direitos (LGPD, art. 18)</h2>
   <p>Você pode pedir: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre com quem compartilhamos;
-  e retirar o consentimento. Você mesmo corrige nome, endereço e telefone em <strong>Painel &gt; Minha empresa</strong>. Os demais pedidos são feitos pelo contato abaixo.</p>
+  e retirar o consentimento. Você mesmo corrige nome, endereço, telefone e demais dados em <strong>Minha empresa</strong> e exclui negociações encerradas em <strong>Negociações</strong>. Os demais pedidos são feitos pelo contato abaixo.</p>
 
   <h2>8. Segurança</h2>
   <p>Senhas protegidas por hash; cada negociação e cada recibo só aparecem para as duas empresas envolvidas; limites de uso nos recursos de IA; e envio de dados por conexão segura (HTTPS) quando o site está publicado.

@@ -10,8 +10,16 @@ def _link_telefone(texto):
 
 
 def site(request):
-    """Dados que várias páginas usam: contato, chaves públicas do Google e versão da política."""
+    """Dados que várias páginas usam: contato, chaves públicas do Google, versão da política e a "casca" da página.
+
+    Quem está logado e já tem empresa vê o layout do app (menu lateral). Quem não está vê o layout público
+    (menu no topo e rodapé). As páginas que estendem base.html recebem a casca certa sozinhas.
+    """
+    usuario = getattr(request, 'user', None)
+    empresa = getattr(usuario, 'empresa', None) if usuario is not None and usuario.is_authenticated else None
     return {
+        'base_layout': 'layouts/app.html' if empresa is not None else 'layouts/public.html',
+        'empresa_logada': empresa,
         'contato': {
             'telefone': settings.CONTATO_TELEFONE,
             'link': _link_telefone(settings.CONTATO_TELEFONE),

@@ -1,0 +1,54 @@
+{% extends 'layouts/public.html' %}
+{% block titulo %}Termos de uso | Elo Industrial{% endblock %}
+{% block conteudo %}
+{% include 'publico/_cabecalho.html' with eyebrow='Termos de uso' titulo_pagina='Termos de uso do Elo Industrial' lead='Regras para usar a plataforma. Leia também a Política de Privacidade.' %}
+<section class="secao-pagina">
+  <div class="largura largura-texto texto-legal">
+    <p class="ajuda">Versão 1.0, atualizada em {{ POLITICA_DATA }}. Este texto descreve o funcionamento do protótipo e deve passar por revisão jurídica antes de uso com dados e negócios reais.</p>
+
+    <h2>1. O que é o Elo Industrial</h2>
+    <p>É uma plataforma que aproxima empresas que têm resíduos ou excedentes industriais de empresas que precisam desses materiais. A plataforma oferece anúncios, busca, negociação e recibo digital.</p>
+
+    <h2>2. Quem pode usar</h2>
+    <p>Empresas e seus representantes, maiores de 18 anos. Quem cria a conta declara ter poderes para representar a empresa e que as informações do cadastro são verdadeiras.</p>
+
+    <h2>3. O papel da plataforma</h2>
+    <p>O Elo Industrial é um meio de contato e de registro. A compra, a venda ou a doação acontece diretamente entre as empresas, e a plataforma <strong>não é parte</strong> desse negócio, não garante a qualidade, a quantidade ou o pagamento, e não assegura que a outra empresa cumprirá o combinado.</p>
+
+    <h2>4. Responsabilidades das empresas</h2>
+    <ul>
+      <li>Publicar apenas anúncios verdadeiros e de materiais que podem ser legalmente comercializados ou doados.</li>
+      <li>Cumprir a legislação aplicável ao manuseio, ao transporte e à destinação de resíduos, incluindo licenças, notas fiscais e documentos de transporte. O recibo da plataforma não substitui nenhum deles.</li>
+      <li>Combinar entre si preço, prazo, logística e forma de pagamento, e conferir o material na entrega.</li>
+      <li>Manter a confidencialidade da senha e avisar sobre qualquer uso indevido da conta.</li>
+    </ul>
+
+    <h2>5. Condutas proibidas</h2>
+    <ul>
+      <li>Anunciar material de origem ilegal ou cuja venda seja proibida.</li>
+      <li>Usar dados de outras empresas, obtidos na plataforma, para fins diferentes da negociação.</li>
+      <li>Tentar acessar contas, dados ou áreas que não são suas, ou sobrecarregar o serviço.</li>
+      <li>Enviar conteúdo ofensivo, enganoso ou que viole direitos de terceiros.</li>
+    </ul>
+
+    <h2>6. Recibo digital</h2>
+    <p>O recibo registra o acordo feito pelas empresas e a confirmação de entrega por ambas. Ele serve como comprovante do que foi combinado na plataforma, e não tem valor fiscal.</p>
+
+    <h2>7. Recursos de inteligência artificial</h2>
+    <p>Os recursos de IA (preencher anúncio, sugerir mensagem e responder dúvidas) apenas sugerem. Eles podem errar, e a empresa é responsável por conferir o que será publicado ou enviado.</p>
+
+    <h2>8. Suspensão e encerramento</h2>
+    <p>Contas que violem estes termos podem ser suspensas ou encerradas. A empresa pode pedir o encerramento da conta pelo contato abaixo.</p>
+
+    <h2>9. Limitação de responsabilidade</h2>
+    <p>Na medida permitida pela lei, a plataforma não responde por danos decorrentes de negociações entre as empresas, por indisponibilidades do serviço ou por informações incorretas fornecidas pelos usuários.</p>
+
+    <h2>10. Mudanças e lei aplicável</h2>
+    <p>Estes termos podem ser atualizados, e a versão em vigor é a publicada nesta página. Aplica-se a legislação brasileira.</p>
+
+    <h2>11. Contato</h2>
+    <p>{% include '_contato.html' %}</p>
+    <p>Sobre o tratamento dos seus dados, leia a <a href="{% url 'privacidade' %}">Política de Privacidade</a>.</p>
+  </div>
+</section>
+{% endblock %}

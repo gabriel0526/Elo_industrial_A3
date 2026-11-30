@@ -42,9 +42,14 @@ class PaginaDuvidasTests(TestCase):
     def test_com_ia_mostra_o_assistente(self):
         self.assertContains(self.client.get(reverse('duvidas')), 'id="assistente"')
 
-    def test_pagina_e_aberta_sem_login_e_linkada_no_menu_e_no_rodape(self):
-        html = self.client.get(reverse('home')).content.decode()
-        self.assertGreaterEqual(html.count(reverse('duvidas')), 2)
+    def test_pagina_e_aberta_sem_login_e_linkada_no_rodape_e_no_login(self):
+        self.assertEqual(self.client.get(reverse('duvidas')).status_code, 200)
+        self.assertIn(reverse('duvidas'), self.client.get(reverse('home')).content.decode())     # rodapé
+        self.assertIn(reverse('duvidas'), self.client.get(reverse('login')).content.decode())
+
+    def test_logado_ve_duvidas_no_menu_lateral(self):
+        self.client.post(reverse('cadastro'), DADOS)
+        self.assertIn(reverse('duvidas'), self.client.get(reverse('painel')).content.decode().split('class="lateral-fim"')[0])
 
     def test_faq_nao_inventa_recuperacao_de_senha(self):
         resposta = dict(p for _, itens in SECOES for p in itens)['Esqueci a minha senha. E agora?']
@@ -114,9 +119,9 @@ class PerguntarTests(TestCase):
 class TemaTests(TestCase):
     CSS = (Path(settings.BASE_DIR) / 'static' / 'css' / 'estilo.css').read_text(encoding='utf-8')
 
-    def test_painel_tem_o_seletor_de_aparencia(self):
+    def test_configuracoes_tem_o_seletor_de_aparencia(self):
         self.client.post(reverse('cadastro'), DADOS)
-        resp = self.client.get(reverse('painel'))
+        resp = self.client.get(reverse('configuracoes'))
         for valor in ('auto', 'claro', 'escuro'):
             self.assertContains(resp, f'name="tema" value="{valor}"')
         self.assertContains(resp, 'js/tema.js')

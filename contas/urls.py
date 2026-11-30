@@ -17,4 +17,9 @@ urlpatterns = [
     path('entrar/google/', views.entrar_google, name='entrar_google'),
     path('cadastro/completar/', views.completar_cadastro, name='completar_cadastro'),
     path('conta/empresa/', views.minha_empresa, name='minha_empresa'),
+    path('conta/empresa/logo/', views.enviar_logo, name='enviar_logo'),
+    path('conta/empresa/logo/remover/', views.remover_logo, name='remover_logo'),
+    path('conta/configuracoes/', views.configuracoes, name='configuracoes'),
+    path('conta/senha/', views.AlterarSenhaView.as_view(), name='alterar_senha'),
+    path('empresas/<int:pk>/', views.perfil_publico, name='perfil_publico'),
 ]

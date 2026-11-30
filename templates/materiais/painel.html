@@ -1,13 +1,17 @@
 {% extends 'base.html' %}
-{% block titulo %}Meu painel | Elo Industrial{% endblock %}
+{% block titulo %}Visão geral | Elo Industrial{% endblock %}
 {% block conteudo %}
-<div class="container">
-  <div class="painel-topo">
+<div class="pagina largura-conteudo">
+  <p class="eyebrow-caps">{{ empresa.nome }} &middot; {{ empresa.cidade }}/{{ empresa.estado }}</p>
+  <div class="pagina-topo">
     <div>
-      <h1>{{ empresa.nome }}</h1>
-      <p>{{ empresa.endereco_aproximado }}, {{ empresa.get_tipo_display|lower }}</p>
+      <h1>Olá, {{ empresa.nome|truncatechars:32 }}</h1>
+      <p class="sub">Acompanhe seus anúncios e as negociações em andamento.</p>
     </div>
-    <a class="btn" href="{% url 'material_novo' %}">Novo material</a>
+    <div class="acoes">
+      <a class="btn" href="{% url 'material_novo' %}">{% include 'layouts/_icone.html' with nome='mais' %} Criar anúncio</a>
+      <a class="btn btn-contorno" href="{% url 'buscar' %}">Explorar</a>
+    </div>
   </div>
 
   {% if not empresa.endereco_completo_preenchido %}
@@ -17,32 +21,55 @@
     </div>
   {% endif %}
 
-  <div class="grade-2" style="align-items:start;">
-    <fieldset class="aparencia">
-      <legend>Aparência</legend>
-      <div class="opcoes">
-        <label><input type="radio" name="tema" value="auto"> Automático</label>
-        <label><input type="radio" name="tema" value="claro"> Claro</label>
-        <label><input type="radio" name="tema" value="escuro"> Escuro</label>
-      </div>
-      <p class="ajuda" style="margin:.5rem 0 0;">Automático segue o tema do aparelho. A escolha fica salva neste navegador.</p>
-    </fieldset>
-    <div class="aparencia" style="padding-block:.9rem;">
-      <strong>Localização</strong>
-      <p class="ajuda" style="margin:.3rem 0 .5rem;">{{ empresa.endereco_aproximado }}{% if empresa.localizacao_precisa %} (com a localização do aparelho){% endif %}</p>
-      <a class="btn btn-contorno" href="{% url 'minha_empresa' %}">Minha empresa</a>
-    </div>
+  <div class="grade-stats">
+    <a class="stat" href="{% url 'meus_anuncios' %}?f=ativos"><span class="stat__rotulo">Anúncios ativos {% include 'layouts/_icone.html' with nome='caixa' %}</span><strong>{{ anuncios_ativos }}</strong><small>{{ anuncios_total }} no total</small></a>
+    <a class="stat" href="{% url 'negociacoes_lista' %}?status=andamento"><span class="stat__rotulo">Negociações em andamento {% include 'layouts/_icone.html' with nome='aperto' %}</span><strong>{{ em_andamento }}</strong></a>
+    <a class="stat" href="{% url 'negociacoes_lista' %}?status=concluidas"><span class="stat__rotulo">Negociações concluídas {% include 'layouts/_icone.html' with nome='check' %}</span><strong>{{ concluidas }}</strong></a>
+    <a class="stat" href="{% url 'negociacoes_lista' %}?status=pendentes"><span class="stat__rotulo">Aguardando você {% include 'layouts/_icone.html' with nome='sino' %}</span><strong>{{ pendentes }}</strong><small>Ações pendentes</small></a>
   </div>
 
-  {% if materiais %}
-    <ul class="lista">
-      {% for m in materiais %}{% include '_linha_material.html' with mostrar_acoes=True %}{% endfor %}
-    </ul>
-  {% else %}
-    <div class="vazio">
-      <p>Você ainda não cadastrou nenhum material.</p>
-      <a class="btn" href="{% url 'material_novo' %}">Cadastrar o primeiro material</a>
-    </div>
-  {% endif %}
+  <div class="grade-duas">
+    <section class="painel-card">
+      <div class="painel-card__topo"><h2>Últimos anúncios</h2><a class="link-seta" href="{% url 'meus_anuncios' %}">Gerenciar {% include 'layouts/_icone.html' with nome='seta' %}</a></div>
+      {% if ultimos_anuncios %}
+        <ul class="lista-simples">
+          {% for m in ultimos_anuncios %}
+            <li>
+              <div><a href="{% url 'material_detalhe' m.pk %}"><strong>{{ m.titulo }}</strong></a><small>{{ m.get_categoria_display }} &middot; {{ m.quantidade_curta }} &middot; {{ m.preco_curto }}</small></div>
+              <span class="selo {% if not m.ativo %}inativo{% endif %}">{% if m.ativo %}Ativo{% else %}Pausado{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="vazio vazio-interno">
+          <span class="icone-quadro">{% include 'layouts/_icone.html' with nome='caixa' %}</span>
+          <strong>Você ainda não publicou materiais</strong>
+          <p>Publique o primeiro resíduo ou excedente e comece a receber propostas.</p>
+          <a class="btn" href="{% url 'material_novo' %}">Criar anúncio</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="painel-card">
+      <div class="painel-card__topo"><h2>Negociações recentes</h2><a class="link-seta" href="{% url 'negociacoes_lista' %}">Ver todas {% include 'layouts/_icone.html' with nome='seta' %}</a></div>
+      {% if negociacoes_recentes %}
+        <ul class="lista-simples">
+          {% for n in negociacoes_recentes %}
+            <li>
+              <div><a href="{% url 'negociacao_detalhe' n.pk %}"><strong>{{ n.material.titulo }}</strong></a><small>com {{ n.outra.nome }} &middot; {{ n.quantidade_texto }} &middot; {{ n.atualizada_em|date:"d/m/Y" }}</small></div>
+              <span class="selo status-{{ n.status }}">{{ n.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="vazio vazio-interno">
+          <span class="icone-quadro">{% include 'layouts/_icone.html' with nome='aperto' %}</span>
+          <strong>Nenhuma negociação ainda</strong>
+          <p>Abra um anúncio na busca e clique em "Fazer proposta".</p>
+          <a class="btn btn-contorno" href="{% url 'buscar' %}">Explorar materiais</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
 </div>
 {% endblock %}

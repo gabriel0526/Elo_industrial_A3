@@ -1,10 +1,11 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
 from contas.models import Empresa
+from materiais import valores
 from materiais.models import Material
 
 
@@ -14,7 +15,10 @@ class AcaoInvalida(Exception):
 
 class NegociacaoQuerySet(models.QuerySet):
     def da_empresa(self, empresa):
-        return self.filter(Q(proponente=empresa) | Q(material__empresa=empresa))
+        """Negociações que aparecem no histórico da empresa (as que ela excluiu não entram)."""
+        return self.filter(
+            Q(proponente=empresa, oculta_proponente=False) | Q(material__empresa=empresa, oculta_destinataria=False)
+        )
 
     def pendentes_de(self, empresa):
         """Negociações que dependem de uma ação da empresa (responder ou confirmar entrega)."""
@@ -70,6 +74,9 @@ class Negociacao(models.Model):
     )
     confirmou_fornecedora = models.BooleanField(default=False)
     confirmou_receptora = models.BooleanField(default=False)
+    # "Excluir do meu histórico": cada empresa esconde a sua cópia; a outra continua enxergando a dela
+    oculta_proponente = models.BooleanField(default=False)
+    oculta_destinataria = models.BooleanField(default=False)
     criada_em = models.DateTimeField(auto_now_add=True)
     atualizada_em = models.DateTimeField(auto_now=True)
     aceita_em = models.DateTimeField(null=True, blank=True)
@@ -102,6 +109,13 @@ class Negociacao(models.Model):
     def participa(self, empresa):
         return empresa.pk in (self.proponente_id, self.destinataria.pk)
 
+    def ocultada_por(self, empresa):
+        return self.oculta_proponente if empresa.pk == self.proponente_id else self.oculta_destinataria
+
+    def acessivel_por(self, empresa):
+        """Participa e não excluiu do próprio histórico. Quem excluiu recebe 404, como se não existisse."""
+        return self.participa(empresa) and not self.ocultada_por(empresa)
+
     def outra_parte(self, empresa):
         return self.destinataria if empresa.pk == self.proponente_id else self.proponente
 
@@ -112,8 +126,34 @@ class Negociacao(models.Model):
     @property
     def total(self):
         if self.modalidade == 'venda' and self.preco:
-            return (self.quantidade * self.preco).quantize(Decimal('0.01'))
+            return (self.quantidade * self.preco).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         return Decimal('0.00')
+
+    @property
+    def quantidade_texto(self):
+        """'100 kg', '1 tonelada', '2 toneladas'."""
+        return valores.quantidade_com_unidade(self.quantidade, self.material.unidade)
+
+    @property
+    def preco_texto(self):
+        """'R$ 0,45 por kg' (vazio em doação)."""
+        if self.modalidade != 'venda' or not self.preco:
+            return ''
+        return f'{valores.formatar_reais(self.preco)} por {self.material.unidade_nome}'
+
+    @property
+    def preco_equivalente(self):
+        """'R$ 450,00 por tonelada' quando o preço é por kg (e o inverso), para facilitar a comparação."""
+        if self.modalidade != 'venda' or not self.preco:
+            return ''
+        return valores.preco_equivalente(self.preco, self.material.unidade)
+
+    @property
+    def calculo(self):
+        """'100 kg × R$ 0,45 por kg = R$ 45,00', ou 'doação' quando não há valor."""
+        if self.modalidade != 'venda' or not self.preco:
+            return f'{self.quantidade_texto}, sem valor (doação)'
+        return valores.calculo(self.quantidade, self.material.unidade, self.preco, self.total)
 
     @property
     def ativa(self):
@@ -121,10 +161,9 @@ class Negociacao(models.Model):
 
     def resumo(self):
         """Termos em uma frase, para o histórico. Ex.: 300 kg, R$ 0.40 por kg, venda, quem recebe retira."""
-        unidade = self.material.get_unidade_display()
-        partes = [f'{format(self.quantidade.normalize(), "f")} {unidade}']
+        partes = [self.quantidade_texto]
         if self.modalidade == 'venda' and self.preco:
-            partes.append(f'R$ {self.preco:.2f} por {unidade}'.replace('.', ','))
+            partes.append(self.preco_texto)
         partes.append(self.get_modalidade_display().lower())
         partes.append(self.get_retirada_display().lower())
         return ', '.join(partes)
@@ -210,6 +249,27 @@ class Negociacao(models.Model):
         else:
             self.save()
 
+    def ocultar_para(self, empresa):
+        """Tira a negociação do histórico de UMA empresa. Só vale para negociações que já acabaram.
+
+        A outra empresa continua com a cópia dela. Quando as duas excluem, a conversa (o texto das
+        mensagens) é apagada em definitivo; o registro do recibo fica, porque pode ser exigido por lei.
+        """
+        self._exigir(self.participa(empresa), 'Você não participa desta negociação.')
+        self._exigir(
+            not self.ativa,
+            'Só dá para excluir negociações encerradas ou concluídas. Cancele ou conclua esta antes.',
+        )
+        if empresa.pk == self.proponente_id:
+            self.oculta_proponente = True
+        else:
+            self.oculta_destinataria = True
+        with transaction.atomic():
+            # update_fields: não mexe em "atualizada_em", então a outra empresa não vê movimento
+            self.save(update_fields=['oculta_proponente', 'oculta_destinataria'])
+            if self.oculta_proponente and self.oculta_destinataria:
+                self.mensagens.all().delete()
+
     def _baixar_estoque(self):
         """Anúncio de entrega única sai da busca quando todo o volume foi negociado."""
         material = self.material
@@ -259,6 +319,35 @@ class Recibo(models.Model):
     @property
     def codigo(self):
         return f'EI-{self.emitido_em.year}-{self.pk:06d}'
+
+    # ---------- valores em texto (funciona também para recibos antigos, que guardam 'ton' em vez de 't') ----------
+    @property
+    def unidade_codigo(self):
+        return valores.codigo_da_unidade(self.unidade)
+
+    @property
+    def unidade_nome(self):
+        return valores.nome_da_unidade(self.unidade_codigo)
+
+    @property
+    def quantidade_texto(self):
+        return valores.quantidade_com_unidade(self.quantidade, self.unidade_codigo)
+
+    @property
+    def preco_texto(self):
+        if not self.preco_unitario:
+            return ''
+        return f'{valores.formatar_reais(self.preco_unitario)} por {self.unidade_nome}'
+
+    @property
+    def preco_equivalente(self):
+        return valores.preco_equivalente(self.preco_unitario, self.unidade_codigo) if self.preco_unitario else ''
+
+    @property
+    def calculo(self):
+        if not self.preco_unitario:
+            return f'{self.quantidade_texto}, sem valor (doação)'
+        return valores.calculo(self.quantidade, self.unidade_codigo, self.preco_unitario, self.valor_total)
 
     def __str__(self):
         return self.codigo

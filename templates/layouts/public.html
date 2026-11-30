@@ -1,0 +1,78 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  {% include 'layouts/_head.html' %}
+  <title>{% block titulo %}Elo Industrial{% endblock %}</title>
+</head>
+<body class="publico{% if user.is_authenticated %} logado{% endif %}">
+  <header class="topo-publico">
+    <div class="topo-publico__in">
+      <a class="marca" href="{% url 'home' %}" aria-label="Elo Industrial, página inicial">Elo<small>INDUSTRIAL</small></a>
+      <nav class="menu-publico" id="menu-publico" aria-label="Principal">
+        <a href="{% url 'home' %}">Início</a>
+        <a href="{% url 'como_funciona' %}">Como funciona</a>
+        <a href="{% url 'buscar' %}">Materiais</a>
+        <a href="{% url 'sobre' %}">Sobre nós</a>
+        <a href="{% url 'sustentabilidade' %}">Sustentabilidade</a>
+      </nav>
+      <div class="acoes-topo">
+        {% if empresa_logada %}
+          <a class="btn btn-escuro" href="{% url 'painel' %}">Ir para o painel {% include 'layouts/_icone.html' with nome='seta' %}</a>
+        {% elif user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn-link" type="submit">Sair</button></form>
+        {% else %}
+          <a class="btn-link" href="{% url 'login' %}">Entrar</a>
+          <a class="btn" href="{% url 'cadastro' %}">Criar conta</a>
+        {% endif %}
+        <button class="botao-menu so-mobile" type="button" data-menu="menu-publico" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu-publico">{% include 'layouts/_icone.html' with nome='menu' %}</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="conteudo-publico">
+    {% include 'layouts/_mensagens.html' %}
+    <main>{% block conteudo %}{% endblock %}</main>
+  </div>
+
+  <footer class="rodape-publico">
+    <div class="rodape-publico__in">
+      <div class="rodape-col rodape-marca">
+        <a class="marca" href="{% url 'home' %}">Elo<small>INDUSTRIAL</small></a>
+        <p>Conectando resíduos a oportunidades. O Elo Industrial aproxima empresas que geram resíduos de negócios que os transformam em matéria-prima.</p>
+        <p class="pequeno">Plataforma B2B de economia circular: negociação direta entre empresas.</p>
+        <p class="pequeno">{% include '_contato.html' %}</p>
+      </div>
+      <div class="rodape-col">
+        <h2>Plataforma</h2>
+        <a href="{% url 'buscar' %}">Explorar materiais</a>
+        <a href="{% url 'como_funciona' %}">Como funciona</a>
+        <a href="{% url 'duvidas' %}">Central de dúvidas</a>
+        {% if empresa_logada %}<a href="{% url 'painel' %}">Ir para o painel</a>{% else %}<a href="{% url 'cadastro' %}">Criar conta</a><a href="{% url 'login' %}">Entrar</a>{% endif %}
+      </div>
+      <div class="rodape-col">
+        <h2>Institucional</h2>
+        <a href="{% url 'sobre' %}">Sobre nós</a>
+        <a href="{% url 'sustentabilidade' %}">Sustentabilidade</a>
+        <a href="{% url 'termos' %}">Termos de uso</a>
+        <a href="{% url 'privacidade' %}">Política de privacidade</a>
+      </div>
+    </div>
+    <div class="rodape-publico__base">
+      <span>&copy; {% now "Y" %} Elo Industrial. Todos os direitos reservados.</span>
+      <span class="instalar">
+        <button class="btn btn-contorno btn-pequeno" type="button" id="instalar-app" hidden>Instalar o app</button>
+        <span id="dica-ios" class="ajuda" hidden>No iPhone: Compartilhar > "Adicionar à Tela de Início".</span>
+      </span>
+      <span>Economia circular &middot; Indústria &middot; Brasil</span>
+    </div>
+  </footer>
+
+  <nav class="barra-publica so-mobile" aria-label="Atalhos">
+    <a href="{% url 'buscar' %}">{% include 'layouts/_icone.html' with nome='busca' %} Explorar</a>
+    <a class="btn" href="{% if empresa_logada %}{% url 'material_novo' %}{% else %}{% url 'cadastro' %}{% endif %}">{% include 'layouts/_icone.html' with nome='mais' %} Anunciar</a>
+  </nav>
+
+  {% include 'layouts/_scripts.html' %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

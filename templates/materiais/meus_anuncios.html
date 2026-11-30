@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block titulo %}Meus anúncios | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="pagina largura-conteudo">
+  <div class="pagina-topo">
+    <div>
+      <h1>Meus anúncios</h1>
+      <p class="sub">Publique resíduos e excedentes para receber propostas.</p>
+    </div>
+    <a class="btn" href="{% url 'material_novo' %}">{% include 'layouts/_icone.html' with nome='mais' %} Criar anúncio</a>
+  </div>
+
+  <nav class="pilulas" aria-label="Filtrar anúncios">
+    <a class="pilula{% if not filtro %} ativa{% endif %}" href="{% url 'meus_anuncios' %}">Todos <span>{{ n_todos }}</span></a>
+    <a class="pilula{% if filtro == 'ativos' %} ativa{% endif %}" href="?f=ativos">Ativos <span>{{ n_ativos }}</span></a>
+    <a class="pilula{% if filtro == 'pausados' %} ativa{% endif %}" href="?f=pausados">Pausados <span>{{ n_pausados }}</span></a>
+  </nav>
+
+  {% if materiais %}
+    <ul class="lista">
+      {% for m in materiais %}{% include '_linha_material.html' with mostrar_acoes=True %}{% endfor %}
+    </ul>
+  {% else %}
+    <div class="vazio vazio-grande">
+      <span class="icone-quadro">{% include 'layouts/_icone.html' with nome='caixa' %}</span>
+      {% if n_todos %}
+        <strong>Nenhum anúncio {% if filtro == 'pausados' %}pausado{% else %}ativo{% endif %}</strong>
+        <p>Veja os outros anúncios na aba "Todos".</p>
+      {% else %}
+        <strong>Nenhum anúncio publicado ainda</strong>
+        <p>Publique o primeiro material disponível e apareça nas buscas das outras empresas.</p>
+        <a class="btn" href="{% url 'material_novo' %}">Criar anúncio</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

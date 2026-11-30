@@ -5,6 +5,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.utils import timezone
 
 from .models import Empresa
+from .validadores import cnpj_valido, formatar_cnpj, processar_logo
 
 User = get_user_model()
 
@@ -136,16 +137,50 @@ class CompletarCadastroForm(DadosEmpresaForm):
 
 
 class EditarEmpresaForm(DadosEmpresaForm):
-    """Atualizar nome, endereço e localização de uma empresa que já existe."""
+    """Atualizar identificação, endereço e localização de uma empresa que já existe."""
+
+    cnpj = forms.CharField(label='CNPJ', max_length=18, required=False, help_text='Opcional. Aceita o CNPJ numérico e o alfanumérico.')
+    setor = forms.CharField(label='Setor de atuação', max_length=80, required=False)
+    site = forms.URLField(label='Site (opcional)', required=False, assume_scheme='https')
+
+    field_order = [
+        'nome', 'tipo', 'cnpj', 'setor', 'telefone', 'site', 'cep', 'logradouro', 'numero', 'complemento',
+        'bairro', 'cidade', 'estado', 'latitude', 'longitude',
+    ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, exigir_aceite=False, **kwargs)
 
+    def clean_cnpj(self):
+        texto = self.cleaned_data['cnpj'].strip()
+        if not texto:
+            return ''
+        if not cnpj_valido(texto):
+            raise forms.ValidationError('CNPJ inválido. Confira os 14 caracteres e os dois últimos dígitos.')
+        return formatar_cnpj(texto)
+
+    def clean_site(self):
+        site = self.cleaned_data['site']
+        if site and not site.lower().startswith(('http://', 'https://')):
+            raise forms.ValidationError('Use um endereço que comece com http:// ou https://.')
+        return site
+
     def salvar(self, empresa):
         for campo, valor in self.campos_da_empresa().items():
             setattr(empresa, campo, valor)
+        d = self.cleaned_data
+        empresa.cnpj, empresa.setor, empresa.site = d['cnpj'], d['setor'].strip(), d['site']
         empresa.save()
         return empresa
+
+
+class LogoForm(forms.Form):
+    """Envio do logotipo. O arquivo é validado e regravado (veja contas/validadores.py)."""
+
+    arquivo = forms.FileField(label='Logotipo')
+
+    def clean_arquivo(self):
+        return processar_logo(self.cleaned_data['arquivo'])
 
 
 class LoginForm(AuthenticationForm):

@@ -16,6 +16,22 @@ def privacidade(request):
     return render(request, 'legal/privacidade.html')
 
 
+def como_funciona(request):
+    return render(request, 'publico/como_funciona.html')
+
+
+def sobre(request):
+    return render(request, 'publico/sobre.html')
+
+
+def sustentabilidade(request):
+    return render(request, 'publico/sustentabilidade.html')
+
+
+def termos(request):
+    return render(request, 'publico/termos.html')
+
+
 def duvidas(request):
     return render(request, 'ajuda/duvidas.html', {'secoes': SECOES, 'max_pergunta': MAX_PERGUNTA})
 

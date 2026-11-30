@@ -1,0 +1,58 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  {% include 'layouts/_head.html' %}
+  <title>{% block titulo %}Elo Industrial{% endblock %}</title>
+</head>
+<body class="app logado">
+  {% with atual=request.resolver_match.url_name %}
+  <div class="app-casca">
+    <aside class="lateral" id="lateral" aria-label="Menu do painel">
+      <div class="lateral-topo">
+        <a class="marca" href="{% url 'home' %}" aria-label="Elo Industrial, página inicial">Elo<small>INDUSTRIAL</small></a>
+        <button class="botao-menu so-mobile" type="button" data-menu="lateral" aria-label="Fechar o menu">{% include 'layouts/_icone.html' with nome='fechar' %}</button>
+      </div>
+      <a class="empresa-cartao" href="{% url 'minha_empresa' %}">
+        {% if empresa_logada.logo %}<img class="avatar" src="{{ empresa_logada.logo.url }}" alt="">{% else %}<span class="avatar">{{ empresa_logada.iniciais }}</span>{% endif %}
+        <span class="empresa-cartao__texto"><strong>{{ empresa_logada.nome }}</strong><small>{{ empresa_logada.cidade }}{% if empresa_logada.estado %}/{{ empresa_logada.estado }}{% endif %}</small></span>
+        {% include 'layouts/_icone.html' with nome='seta' %}
+      </a>
+      <nav class="lateral-nav">
+        <a class="item-nav" href="{% url 'painel' %}" {% if atual == 'painel' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='grade' %}<span>Visão geral</span></a>
+        <a class="item-nav" href="{% url 'buscar' %}" {% if atual == 'buscar' or atual == 'material_detalhe' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='busca' %}<span>Explorar materiais</span></a>
+        <a class="item-nav" href="{% url 'meus_anuncios' %}" {% if atual == 'meus_anuncios' or atual == 'material_editar' or atual == 'material_excluir' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='caixa' %}<span>Meus anúncios</span></a>
+        <a class="item-nav" href="{% url 'material_novo' %}" {% if atual == 'material_novo' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='mais' %}<span>Criar anúncio</span></a>
+        <a class="item-nav" data-nav-negociacoes href="{% url 'negociacoes_lista' %}" {% if atual|slice:":8" == 'negociac' or atual == 'recibo' or atual == 'recibo_enviar' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='aperto' %}<span>Negociações{% if qtd_pendencias %} <span class="contador" title="Aguardando uma ação sua">{{ qtd_pendencias }}</span>{% endif %}</span></a>
+        <a class="item-nav" href="{% url 'resultados' %}" {% if atual == 'resultados' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='grafico' %}<span>Resultados</span></a>
+        <a class="item-nav" href="{% url 'minha_empresa' %}" {% if atual == 'minha_empresa' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='predio' %}<span>Minha empresa</span></a>
+        <a class="item-nav" href="{% url 'configuracoes' %}" {% if atual == 'configuracoes' or atual == 'alterar_senha' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='engrenagem' %}<span>Configurações</span></a>
+        <a class="item-nav" href="{% url 'duvidas' %}" {% if atual == 'duvidas' %}aria-current="page"{% endif %}>{% include 'layouts/_icone.html' with nome='ajuda' %}<span>Dúvidas</span></a>
+      </nav>
+      <div class="lateral-fim">
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button class="item-nav" type="submit">{% include 'layouts/_icone.html' with nome='sair' %}<span>Sair</span></button>
+        </form>
+      </div>
+    </aside>
+    <div class="lateral-fundo" data-menu="lateral" hidden></div>
+
+    <div class="app-corpo">
+      <header class="topo-app so-mobile">
+        <a class="marca" href="{% url 'home' %}">Elo<small>INDUSTRIAL</small></a>
+        <div class="topo-app__acoes">
+          <a class="avatar" href="{% url 'minha_empresa' %}" aria-label="Minha empresa">{% if empresa_logada.logo %}<img src="{{ empresa_logada.logo.url }}" alt="">{% else %}{{ empresa_logada.iniciais }}{% endif %}</a>
+          <button class="botao-menu" type="button" data-menu="lateral" aria-label="Abrir o menu" aria-expanded="false" aria-controls="lateral">{% include 'layouts/_icone.html' with nome='menu' %}</button>
+        </div>
+      </header>
+      <div class="app-main">
+        {% include 'layouts/_mensagens.html' %}
+        <main>{% block conteudo %}{% endblock %}</main>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+
+  {% include 'layouts/_scripts.html' %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

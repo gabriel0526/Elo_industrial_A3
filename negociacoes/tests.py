@@ -263,7 +263,7 @@ class MensagemEPendenciaTests(BaseNegociacao):
     def test_contador_aparece_no_menu(self):
         self.abrir()
         self.client.force_login(self.marcenaria.usuario)
-        self.assertContains(self.client.get(reverse('home')), 'class="contador"')
+        self.assertContains(self.client.get(reverse('painel')), 'class="contador"')   # no menu lateral
 
     def test_lista_agrupa_por_situacao(self):
         self.abrir()

@@ -1,0 +1,28 @@
+{% autoescape off %}Olá, {{ empresa.nome }}!
+
+A negociação abaixo foi concluída no Elo Industrial: as duas empresas confirmaram a entrega.
+
+RECIBO {{ recibo.codigo }}
+Concluída em {{ concluida_em|date:"d/m/Y" }} (recibo emitido em {{ recibo.emitido_em|date:"d/m/Y \à\s H:i" }})
+
+Você participou como empresa {% if papel == 'fornecedora' %}FORNECEDORA{% else %}RECEPTORA{% endif %}.
+
+Empresa fornecedora: {{ recibo.fornecedora_nome }} ({{ recibo.fornecedora_local }})
+Empresa receptora:   {{ recibo.receptora_nome }} ({{ recibo.receptora_local }})
+
+Material:    {{ recibo.material_titulo }} ({{ recibo.categoria }})
+Quantidade:  {{ recibo.quantidade_texto }}
+{% if recibo.preco_unitario %}Preço de 1 {{ recibo.unidade_nome }}: R$ {{ recibo.preco_unitario|floatformat:2 }}{% if recibo.preco_equivalente %} (equivale a {{ recibo.preco_equivalente }}){% endif %}
+Total:       R$ {{ recibo.valor_total|floatformat:2 }}
+Cálculo:     {{ recibo.calculo }}{% else %}Valor:       doação, sem valor a pagar{% endif %}
+Modalidade:  {{ recibo.modalidade }}
+Logística:   {{ recibo.logistica }}
+
+Ver o recibo no site (é preciso estar logado): {{ url }}
+
+Este recibo registra o acordo feito pelas empresas na plataforma. Ele não substitui nota fiscal nem os documentos de
+transporte e destinação de resíduos exigidos pela legislação, que continuam sendo responsabilidade das empresas.
+
+Você recebeu este e-mail porque a sua empresa participou desta negociação.
+Qualquer dúvida, ligue para {{ contato.telefone }} ({{ contato.nome }}, {{ contato.horario }}).
+{% endautoescape %}

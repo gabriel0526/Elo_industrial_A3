@@ -17,11 +17,15 @@
       <h2 class="subtitulo" style="margin-top:0;">Termos atuais</h2>
       <div id="neg-painel">
       <dl class="termos">
-        <dt>Quantidade</dt><dd>{{ neg.quantidade|floatformat:"-2" }} {{ neg.material.get_unidade_display }}</dd>
+        <dt>Quantidade</dt><dd>{{ neg.quantidade_texto }}</dd>
         <dt>Modalidade</dt><dd>{{ neg.get_modalidade_display }}</dd>
         {% if neg.modalidade == 'venda' %}
-          <dt>Preço</dt><dd>R$ {{ neg.preco|floatformat:2 }} por {{ neg.material.get_unidade_display }}</dd>
-          <dt>Total</dt><dd>R$ {{ neg.total|floatformat:2 }}</dd>
+          <dt>Preço de 1 {{ neg.material.unidade_nome }}</dt>
+          <dd>{{ neg.preco_texto }}{% if neg.preco_equivalente %}<br><span class="ajuda">equivale a {{ neg.preco_equivalente }}</span>{% endif %}</dd>
+          <dt>Total</dt>
+          <dd><strong class="total-neg">R$ {{ neg.total|floatformat:2 }}</strong><br><span class="ajuda">{{ neg.calculo }}</span></dd>
+        {% else %}
+          <dt>Valor</dt><dd>Doação, sem valor a pagar</dd>
         {% endif %}
         <dt>Logística</dt><dd>{{ neg.get_retirada_display }}</dd>
         <dt>Quem fornece</dt><dd>{{ neg.fornecedora.nome }}</dd>
@@ -65,6 +69,9 @@
 
       {% else %}
         <p class="aviso">Esta negociação foi encerrada.</p>
+      {% endif %}
+      {% if not neg.ativa %}
+        <p style="margin:1rem 0 0;"><a class="btn-excluir" href="{% url 'negociacao_excluir' neg.pk %}">Excluir do meu histórico</a></p>
       {% endif %}
       {% if local %}
       <div class="local-mapa">

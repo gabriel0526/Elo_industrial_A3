@@ -78,19 +78,22 @@ class OfflineETelasTests(TestCase):
         self.assertContains(resp, 'js/pwa.js')
         self.assertContains(resp, 'viewport-fit=cover')
 
-    def test_barra_de_abas_so_para_quem_esta_logado(self):
-        self.assertNotContains(self.client.get(reverse('home')), 'abas-app')
+    def test_menu_lateral_so_para_quem_esta_logado(self):
+        anonimo = self.client.get(reverse('home'))
+        self.assertNotContains(anonimo, 'class="lateral"')
+        self.assertContains(anonimo, 'topo-publico')
         empresa = criar_empresa('marcenaria')
         self.client.force_login(empresa.usuario)
         resp = self.client.get(reverse('resultados'))
-        self.assertContains(resp, 'class="abas-app"')
-        for nome in ('Buscar', 'Negociações', 'Resultados', 'Painel'):
+        self.assertContains(resp, 'id="lateral"')
+        for nome in ('Visão geral', 'Explorar materiais', 'Meus anúncios', 'Criar anúncio', 'Negociações',
+                     'Resultados', 'Minha empresa', 'Configurações', 'Sair'):
             self.assertContains(resp, f'<span>{nome}')
 
-    def test_aba_da_pagina_atual_fica_marcada(self):
+    def test_item_da_pagina_atual_fica_marcado(self):
         empresa = criar_empresa('marcenaria')
         self.client.force_login(empresa.usuario)
         html = self.client.get(reverse('resultados')).content.decode()
-        trecho = html.split('class="abas-app"')[1]
+        trecho = html.split('class="lateral-nav"')[1].split('class="lateral-fim"')[0]
         self.assertEqual(trecho.count('aria-current="page"'), 1)
         self.assertIn(reverse('resultados'), trecho.split('aria-current="page"')[0].rsplit('<a ', 1)[1])

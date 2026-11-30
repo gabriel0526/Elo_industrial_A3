@@ -7,8 +7,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-MUSGO = (45, 92, 68)
-SINAL = (240, 180, 0)
+MUSGO = (21, 130, 90)
+SINAL = (190, 235, 212)
 PAPEL = (255, 255, 255)
 SAIDA = Path(__file__).resolve().parent.parent / 'static' / 'icons'
 ESCALA = 4  # desenha em tamanho maior e reduz, para as bordas ficarem lisas

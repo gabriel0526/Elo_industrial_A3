@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block titulo %}Alterar termos | Elo Industrial{% endblock %}
 {% block conteudo %}
 <div class="cartao largo">
@@ -10,11 +11,16 @@
     {% csrf_token %}
     <div class="grade-2">
       {% include '_campo.html' with campo=form.quantidade %}
-      {% include '_campo.html' with campo=form.preco %}
+      {% include '_campo.html' with campo=form.modalidade %}
     </div>
     <div class="grade-2">
-      {% include '_campo.html' with campo=form.modalidade %}
+      {% include '_campo.html' with campo=form.preco %}
       {% include '_campo.html' with campo=form.retirada %}
+    </div>
+    <div class="calculo-neg" id="calculo-neg" data-unidade="{{ neg.material.unidade }}" data-nome="{{ neg.material.unidade_nome }}" data-plural="{{ neg.material.unidade_plural }}" aria-live="polite">
+      <strong>Resumo do valor</strong>
+      <p id="calculo-linha">Informe a quantidade e o preço de 1 {{ neg.material.unidade_nome }} para ver o total.</p>
+      <p id="calculo-equiv" class="ajuda"></p>
     </div>
     <div class="rodape-form">
       <button class="btn" type="submit">Enviar novos termos</button>
@@ -23,3 +29,4 @@
   </form>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/proposta.js' %}" defer></script>{% endblock %}

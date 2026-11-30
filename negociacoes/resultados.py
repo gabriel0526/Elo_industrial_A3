@@ -16,6 +16,7 @@ from decimal import Decimal, InvalidOperation
 from django.utils import timezone
 
 from materiais.models import Material
+from materiais.valores import formatar_numero, formatar_reais  # noqa: F401 (reexportadas: testes e telas usam daqui)
 
 from .models import Negociacao
 
@@ -39,18 +40,9 @@ LIMITE_CUSTO_POR_T = Decimal('1000000')
 # Formatação no padrão brasileiro (1.234,56)
 # ---------------------------------------------------------------------------
 
-def formatar_numero(valor, casas=2):
-    texto = format(Decimal(valor), f',.{casas}f')
-    return texto.replace(',', '#').replace('.', ',').replace('#', '.')
-
-
 def _sem_casas_se_inteiro(valor):
     valor = Decimal(valor)
     return formatar_numero(valor, 0 if valor == valor.to_integral_value() else 2)
-
-
-def formatar_reais(valor):
-    return f'R$ {formatar_numero(valor)}'
 
 
 def formatar_massa(kg):

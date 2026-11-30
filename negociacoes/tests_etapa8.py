@@ -128,7 +128,7 @@ class PaginaTemOsGanchosTests(BaseAoVivo):
         anonimo = Client().get(reverse('home'))
         self.assertNotContains(anonimo, 'aovivo.js')
         self.assertNotContains(anonimo, 'ao-vivo-url')
-        logado = self.a.get(reverse('home'))
+        logado = self.a.get(reverse('painel'))
         self.assertContains(logado, 'js/aovivo.js')
         self.assertContains(logado, f'content="{reverse("ao_vivo")}"')
-        self.assertContains(logado, 'data-nav-negociacoes')
+        self.assertContains(logado, 'data-nav-negociacoes')      # o item "Negociações" do menu lateral

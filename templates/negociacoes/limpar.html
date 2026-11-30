@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block titulo %}Limpar histórico | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="cartao estreito">
+  <h1>Limpar histórico</h1>
+  {% if total %}
+    <p>Você vai excluir do seu histórico <strong>{{ total }} negociaç{{ total|pluralize:"ão,ões" }}</strong> encerrada{{ total|pluralize }} ou concluída{{ total|pluralize }}{% if concluidas %} (sendo {{ concluidas }} com recibo){% endif %}.</p>
+    <ul class="aviso-lista">
+      <li>Elas saem da sua lista{% if concluidas %}, dos seus Resultados e do CSV, e os recibos deixam de abrir para você{% endif %}.</li>
+      <li><strong>As outras empresas continuam com a cópia delas.</strong></li>
+      <li>Quando as duas empresas excluem uma negociação, a conversa dela é apagada em definitivo. Os dados dos recibos (código e valores) podem ser mantidos pela plataforma por obrigação legal e para a defesa de direitos.</li>
+      <li>Negociações em andamento não são afetadas. Não dá para desfazer.</li>
+    </ul>
+    {% if concluidas %}
+      <p class="aviso">Precisa guardar os recibos? <a href="{% url 'resultados_exportar' %}?periodo=tudo">Baixe o histórico em CSV</a> antes de excluir.</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="rodape-form">
+        <button class="btn btn-perigo" type="submit">Excluir {{ total }} do meu histórico</button>
+        <a href="{% url 'negociacoes_lista' %}">Cancelar</a>
+      </div>
+    </form>
+  {% else %}
+    <p>Você não tem negociações encerradas ou concluídas para excluir.</p>
+    <a class="btn btn-contorno" href="{% url 'negociacoes_lista' %}">Voltar para as negociações</a>
+  {% endif %}
+</div>
+{% endblock %}

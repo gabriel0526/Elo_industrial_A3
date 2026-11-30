@@ -5,7 +5,16 @@
   <div class="sem-impressao recibo-acoes">
     <a href="{% url 'negociacao_detalhe' recibo.negociacao.pk %}">Voltar para a negociação</a>
     <button class="btn" type="button" onclick="window.print()">Imprimir ou salvar em PDF</button>
+    {% if email_destino %}
+      <form method="post" action="{% url 'recibo_enviar' recibo.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-contorno" type="submit">Enviar para {{ email_destino }}</button>
+      </form>
+    {% endif %}
   </div>
+  {% if email_destino and not email_real %}
+    <p class="ajuda sem-impressao">O envio por e-mail ainda não está configurado neste servidor: a mensagem aparece só no terminal do servidor (modo de teste).</p>
+  {% endif %}
 
   <article class="recibo">
     <header>
@@ -32,18 +41,20 @@
 
     <table class="recibo-tabela">
       <thead>
-        <tr><th>Material</th><th>Categoria</th><th class="num">Quantidade</th><th class="num">Preço unitário</th><th class="num">Total</th></tr>
+        <tr><th>Material</th><th>Categoria</th><th class="num">Quantidade</th><th class="num">Preço de 1 {{ recibo.unidade_nome }}</th><th class="num">Total</th></tr>
       </thead>
       <tbody>
         <tr>
           <td>{{ recibo.material_titulo }}</td>
           <td>{{ recibo.categoria }}</td>
-          <td class="num">{{ recibo.quantidade|floatformat:"-2" }} {{ recibo.unidade }}</td>
+          <td class="num">{{ recibo.quantidade_texto }}</td>
           <td class="num">{% if recibo.preco_unitario %}R$ {{ recibo.preco_unitario|floatformat:2 }}{% else %}-{% endif %}</td>
           <td class="num">R$ {{ recibo.valor_total|floatformat:2 }}</td>
         </tr>
       </tbody>
     </table>
+
+    <p class="recibo-calculo"><strong>Como chegamos no total:</strong> {{ recibo.calculo }}{% if recibo.preco_equivalente %} (equivale a {{ recibo.preco_equivalente }}){% endif %}.</p>
 
     <dl class="recibo-dados">
       <dt>Modalidade</dt><dd>{{ recibo.modalidade }}</dd>

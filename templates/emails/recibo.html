@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<body style="margin:0;padding:0;background:#e8ebe9;font-family:Arial,Helvetica,sans-serif;color:#1d2a2f;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8ebe9;padding:24px 12px;">
+<tr><td align="center">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #cfd6d3;">
+    <tr><td style="background:#2d5c44;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold;">Elo<span style="color:#f0b400;">Industrial</span></td></tr>
+    <tr><td style="padding:24px;">
+      <p style="margin:0 0 12px;font-size:16px;">Olá, <strong>{{ empresa.nome }}</strong>!</p>
+      <p style="margin:0 0 18px;line-height:1.5;">A negociação abaixo foi concluída: as duas empresas confirmaram a entrega.</p>
+
+      <p style="margin:0 0 4px;font-size:13px;color:#5b6b72;">RECIBO</p>
+      <p style="margin:0 0 4px;font-size:22px;font-weight:bold;">{{ recibo.codigo }}</p>
+      <p style="margin:0 0 18px;font-size:13px;color:#5b6b72;">Concluída em {{ concluida_em|date:"d/m/Y" }}. Você participou como empresa {% if papel == 'fornecedora' %}fornecedora{% else %}receptora{% endif %}.</p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;width:38%;">Empresa fornecedora</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;"><strong>{{ recibo.fornecedora_nome }}</strong>, {{ recibo.fornecedora_local }}</td></tr>
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Empresa receptora</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;"><strong>{{ recibo.receptora_nome }}</strong>, {{ recibo.receptora_local }}</td></tr>
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Material</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;">{{ recibo.material_titulo }} ({{ recibo.categoria }})</td></tr>
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Quantidade</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;">{{ recibo.quantidade_texto }}</td></tr>
+        {% if recibo.preco_unitario %}
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Preço de 1 {{ recibo.unidade_nome }}</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;">R$ {{ recibo.preco_unitario|floatformat:2 }}{% if recibo.preco_equivalente %} <span style="color:#5b6b72;">(equivale a {{ recibo.preco_equivalente }})</span>{% endif %}</td></tr>
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Total</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;font-size:18px;"><strong>R$ {{ recibo.valor_total|floatformat:2 }}</strong><br><span style="font-size:12px;color:#5b6b72;">{{ recibo.calculo }}</span></td></tr>
+        {% else %}
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Valor</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;">Doação, sem valor a pagar</td></tr>
+        {% endif %}
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;color:#5b6b72;">Modalidade</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;">{{ recibo.modalidade }}</td></tr>
+        <tr><td style="padding:8px 0;border-top:1px solid #cfd6d3;border-bottom:1px solid #cfd6d3;color:#5b6b72;">Logística</td><td style="padding:8px 0;border-top:1px solid #cfd6d3;border-bottom:1px solid #cfd6d3;">{{ recibo.logistica }}</td></tr>
+      </table>
+
+      <p style="margin:22px 0;"><a href="{{ url }}" style="background:#2d5c44;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;display:inline-block;border-radius:4px;">Ver o recibo no site</a><br><span style="font-size:12px;color:#5b6b72;">É preciso estar logado na conta da empresa.</span></p>
+
+      <p style="margin:0 0 14px;font-size:12px;line-height:1.5;color:#5b6b72;">Este recibo registra o acordo feito pelas empresas na plataforma. Ele não substitui nota fiscal nem os documentos de transporte e destinação de resíduos exigidos pela legislação, que continuam sendo responsabilidade das empresas.</p>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#5b6b72;">Você recebeu este e-mail porque a sua empresa participou desta negociação. Qualquer dúvida, ligue para {{ contato.telefone }} ({{ contato.nome }}, {{ contato.horario }}).</p>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

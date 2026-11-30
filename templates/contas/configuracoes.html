@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block titulo %}Configurações | Elo Industrial{% endblock %}
+{% block conteudo %}
+<div class="pagina largura-form">
+  <div class="pagina-topo">
+    <div><h1>Configurações</h1><p class="sub">Sua conta e as informações da empresa.</p></div>
+  </div>
+
+  <section class="painel-card">
+    <h2>Conta</h2>
+    <dl class="dados-conta">
+      <div><dt>Empresa</dt><dd>{{ empresa.nome }}</dd></div>
+      <div><dt>E-mail</dt><dd>{{ user.email|default:user.username }}</dd></div>
+      <div><dt>Entrada</dt><dd>{% if usa_senha %}E-mail e senha{% else %}Conta Google{% endif %}</dd></div>
+    </dl>
+    <p class="ajuda">O e-mail identifica a sua conta e recebe os recibos das negociações. Para trocar o e-mail, crie um novo cadastro com o e-mail correto.</p>
+    <a class="btn btn-contorno" href="{% url 'minha_empresa' %}">Editar dados da empresa</a>
+  </section>
+
+  <section class="painel-card">
+    <h2>Segurança</h2>
+    {% if usa_senha %}
+      <p>Troque a senha de acesso quando quiser. As outras sessões continuam abertas, e esta continua ativa depois da troca.</p>
+      <a class="btn btn-contorno" href="{% url 'alterar_senha' %}">Alterar senha</a>
+    {% else %}
+      <p>Esta conta entra pelo Google, então não tem senha da plataforma para alterar.</p>
+    {% endif %}
+  </section>
+
+  <section class="painel-card">
+    <h2>Aparência</h2>
+    <div class="opcoes-tema">
+      <label><input type="radio" name="tema" value="auto"> Automático</label>
+      <label><input type="radio" name="tema" value="claro"> Claro</label>
+      <label><input type="radio" name="tema" value="escuro"> Escuro</label>
+    </div>
+    <p class="ajuda">Automático segue o tema do aparelho. A escolha fica salva neste navegador.</p>
+  </section>
+
+  <section class="painel-card">
+    <h2>Privacidade e ajuda</h2>
+    <p><a href="{% url 'privacidade' %}">Política de Privacidade</a> &middot; <a href="{% url 'termos' %}">Termos de uso</a> &middot; <a href="{% url 'duvidas' %}">Central de dúvidas</a></p>
+    <p class="ajuda">{% include '_contato.html' %}</p>
+    <div class="instalar">
+      <button class="btn btn-contorno" type="button" id="instalar-app" hidden>Instalar o app</button>
+      <p id="dica-ios" class="ajuda" hidden>Para instalar no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
+    </div>
+  </section>
+
+  <section class="painel-card">
+    <h2>Sessão</h2>
+    <p class="ajuda">Encerre a sua sessão neste dispositivo.</p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-contorno" type="submit">Sair da conta</button></form>
+  </section>
+</div>
+{% endblock %}

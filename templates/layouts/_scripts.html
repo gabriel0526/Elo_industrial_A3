@@ -1,0 +1,5 @@
+{% load static %}
+  <script src="{% static 'js/tema.js' %}" defer></script>
+  <script src="{% static 'js/menu.js' %}" defer></script>
+  <script src="{% static 'js/pwa.js' %}" defer></script>
+  {% if user.is_authenticated %}<script src="{% static 'js/aovivo.js' %}" defer></script>{% endif %}

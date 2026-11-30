@@ -10,8 +10,8 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-COR_FUNDO = '#e8ebe9'   # --concreto
-COR_TEMA = '#2d5c44'    # --musgo (barra de status do celular)
+COR_FUNDO = '#f4f6f5'   # --concreto
+COR_TEMA = '#15825a'    # --musgo (barra de status do celular)
 
 
 def _icone(arquivo, tamanho, finalidade='any'):

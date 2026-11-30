@@ -2,14 +2,52 @@
 {% load static %}
 {% block titulo %}Minha empresa | Elo Industrial{% endblock %}
 {% block conteudo %}
-<div class="cartao largo">
-  <h1>Minha empresa</h1>
-  <p>Estes dados definem as distâncias e o que as outras empresas veem.</p>
+<div class="pagina largura-form">
+  <div class="pagina-topo">
+    <div class="titulo-com-avatar">
+      {% if empresa.logo %}<img class="avatar avatar-grande" src="{{ empresa.logo.url }}" alt="Logotipo de {{ empresa.nome }}">{% else %}<span class="avatar avatar-grande">{{ empresa.iniciais }}</span>{% endif %}
+      <div><h1>Minha empresa</h1><p class="sub">{{ empresa.cidade }}/{{ empresa.estado }}</p></div>
+    </div>
+    <a class="btn btn-contorno" href="{% url 'perfil_publico' empresa.pk %}">{% include 'layouts/_icone.html' with nome='externo' %} Ver perfil público</a>
+  </div>
+
+  <section class="painel-card logo-card">
+    <div class="logo-card__previa">{% if empresa.logo %}<img src="{{ empresa.logo.url }}" alt="">{% else %}{% include 'layouts/_icone.html' with nome='predio' %}{% endif %}</div>
+    <div class="logo-card__texto">
+      <h2>Logotipo da empresa</h2>
+      <p class="ajuda">PNG ou JPG, até 2 MB. Fica visível no seu perfil público: é armazenado publicamente e qualquer pessoa com o link pode abrir.</p>
+      <form class="logo-card__form" method="post" action="{% url 'enviar_logo' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="arquivo" accept="image/png,image/jpeg" required aria-label="Escolher o logotipo">
+        <button class="btn btn-contorno" type="submit">Enviar</button>
+      </form>
+      {% if empresa.logo %}
+        <form method="post" action="{% url 'remover_logo' %}">{% csrf_token %}<button class="btn-link btn-excluir" type="submit">Remover logotipo</button></form>
+      {% endif %}
+    </div>
+  </section>
+
   <form method="post" novalidate>
     {% csrf_token %}
-    {% include 'contas/_empresa_campos.html' %}
+    <section class="painel-card">
+      <h2>Identificação</h2>
+      {% include '_campo.html' with campo=form.nome %}
+      <div class="grade-2">
+        {% include '_campo.html' with campo=form.cnpj %}
+        {% include '_campo.html' with campo=form.setor %}
+      </div>
+      {% include '_campo.html' with campo=form.tipo %}
+      <div class="grade-2">
+        {% include '_campo.html' with campo=form.telefone %}
+        {% include '_campo.html' with campo=form.site %}
+      </div>
+    </section>
+    <section class="painel-card">
+      <h2>Localização</h2>
+      {% include 'contas/_empresa_endereco.html' %}
+    </section>
     <div class="rodape-form">
-      <button class="btn" type="submit">Salvar</button>
+      <button class="btn" type="submit">Salvar alterações</button>
       <a href="{% url 'painel' %}">Cancelar</a>
     </div>
   </form>

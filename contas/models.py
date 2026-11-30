@@ -23,6 +23,10 @@ class Empresa(models.Model):
     cidade = models.CharField(max_length=80)
     estado = models.CharField(max_length=2, help_text='Sigla, por exemplo PE')
     telefone = models.CharField(max_length=20, blank=True)
+    cnpj = models.CharField('CNPJ', max_length=18, blank=True)
+    setor = models.CharField('setor de atuação', max_length=80, blank=True)
+    site = models.URLField('site', blank=True)
+    logo = models.ImageField('logotipo', upload_to='logos/', blank=True)
     cep = models.CharField('CEP', max_length=9, blank=True)
     logradouro = models.CharField('rua ou avenida', max_length=120, blank=True)
     numero = models.CharField('número', max_length=10, blank=True)
@@ -50,6 +54,12 @@ class Empresa(models.Model):
         super().save(*args, **kwargs)
 
     # ---------- endereço e Google Maps ----------
+    @property
+    def iniciais(self):
+        """'Gabriel Phellipi Lima Silva' -> 'GP' (para o avatar)."""
+        partes = [p for p in self.nome.split() if p[:1].isalnum()]
+        return ''.join(p[0] for p in partes[:2]).upper() or '?'
+
     @property
     def endereco_aproximado(self):
         """O que qualquer visitante pode ver: bairro e cidade, sem rua nem número."""

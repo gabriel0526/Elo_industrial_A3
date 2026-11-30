@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.contrib import messages
+from django.core.cache import cache
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -6,7 +8,7 @@ from django.views.decorators.http import require_GET, require_POST
 from contas.decorators import empresa_obrigatoria
 from materiais.models import Material
 
-from . import aovivo
+from . import aovivo, emails
 from . import resultados as calculo
 from .forms import MensagemForm, PropostaForm, TermosForm
 from .models import AcaoInvalida, Negociacao, Recibo
@@ -30,7 +32,7 @@ def _carregar(request, pk):
         Negociacao.objects.select_related('material__empresa', 'proponente', 'ultima_alteracao_por'),
         pk=pk,
     )
-    if not neg.participa(request.empresa):
+    if not neg.acessivel_por(request.empresa):
         raise Http404
     return neg
 
@@ -45,11 +47,41 @@ def lista(request):
     )
     for n in negociacoes:
         n.outra = n.outra_parte(empresa)
+        n.papel = n.papel_de(empresa)
         n.vez_de_mim = n.ativa and n.vez_de(empresa)
+
+    aguardando = [n for n in negociacoes if n.ativa and n.vez_de(empresa)]
+    andamento = [n for n in negociacoes if n.ativa and not n.vez_de(empresa)]
+    encerradas = [n for n in negociacoes if not n.ativa]
+    concluidas = [n for n in encerradas if n.status == Negociacao.CONCLUIDA]
+    canceladas = [n for n in encerradas if n.status != Negociacao.CONCLUIDA]
+
+    # filtros em "pílulas" (com contagem). Pendentes = a vez é minha; Em andamento = todas as ativas.
+    filtro = request.GET.get('status', '')
+    if filtro == 'pendentes':
+        aguardando, andamento, encerradas = aguardando, [], []
+    elif filtro == 'andamento':
+        encerradas = []
+    elif filtro == 'concluidas':
+        aguardando, andamento, encerradas = [], [], concluidas
+    elif filtro == 'canceladas':
+        aguardando, andamento, encerradas = [], [], canceladas
+    else:
+        filtro = ''
+    pilulas = [
+        ('', 'Todas', len(negociacoes)),
+        ('pendentes', 'Pendentes', sum(1 for n in negociacoes if n.ativa and n.vez_de(empresa))),
+        ('andamento', 'Em andamento', sum(1 for n in negociacoes if n.ativa)),
+        ('concluidas', 'Concluídas', len(concluidas)),
+        ('canceladas', 'Canceladas', len(canceladas)),
+    ]
     return render(request, 'negociacoes/lista.html', {
-        'aguardando': [n for n in negociacoes if n.ativa and n.vez_de(empresa)],
-        'andamento': [n for n in negociacoes if n.ativa and not n.vez_de(empresa)],
-        'encerradas': [n for n in negociacoes if not n.ativa],
+        'aguardando': aguardando,
+        'andamento': andamento,
+        'encerradas': encerradas,
+        'pilulas': pilulas,
+        'filtro': filtro,
+        'total': len(negociacoes),
         'versao': aovivo.versao_das_negociacoes(empresa)[0],
     })
 
@@ -179,20 +211,84 @@ def encerrar(request, pk):
     return _acao(request, pk, 'encerrar', 'Negociação encerrada.')
 
 
+def _avisar_envio(request, empresas, enviados, falhas, ao_concluir):
+    """Diz o que realmente aconteceu com o e-mail, sem prometer o que não foi feito."""
+    if not settings.EMAIL_REAL:
+        messages.info(
+            request,
+            'O envio por e-mail ainda não está configurado neste servidor: a mensagem ficou só no terminal do servidor (modo de teste).',
+        )
+    elif falhas:
+        nomes = ', '.join(e.nome for e in falhas)
+        messages.warning(
+            request,
+            f'Não consegui enviar o recibo por e-mail para: {nomes}. '
+            + ('Use "Enviar para o meu e-mail" na página do recibo.' if ao_concluir else 'Tente de novo em instantes.'),
+        )
+    else:
+        messages.success(
+            request,
+            'Recibo enviado por e-mail para as duas empresas.' if len(empresas) > 1 else 'Recibo enviado para o seu e-mail.',
+        )
+
+
 @empresa_obrigatoria
 @require_POST
 def confirmar(request, pk):
-    return _acao(request, pk, 'confirmar_entrega', 'Confirmação registrada.')
+    neg = _carregar(request, pk)
+    ja_concluida = neg.status == Negociacao.CONCLUIDA
+    try:
+        neg.confirmar_entrega(request.empresa)
+    except AcaoInvalida as erro:
+        messages.error(request, str(erro))
+        return redirect('negociacao_detalhe', pk=neg.pk)
+
+    messages.success(request, 'Confirmação registrada.')
+    if neg.status == Negociacao.CONCLUIDA and not ja_concluida:
+        # a última confirmação conclui e emite o recibo: manda a cópia para as duas empresas
+        recibo = neg.recibo
+        empresas = [neg.fornecedora, neg.receptora]
+        enviados, falhas = emails.enviar_recibo(recibo, empresas, emails.url_do_recibo(recibo, request))
+        _avisar_envio(request, empresas, enviados, falhas, ao_concluir=True)
+    return redirect('negociacao_detalhe', pk=neg.pk)
+
+
+def _recibo_do_participante(request, pk):
+    recibo = get_object_or_404(
+        Recibo.objects.select_related('negociacao__material__empresa', 'negociacao__proponente'), pk=pk
+    )
+    if not recibo.negociacao.acessivel_por(request.empresa):
+        raise Http404
+    return recibo
 
 
 @empresa_obrigatoria
 def recibo(request, pk):
-    recibo = get_object_or_404(
-        Recibo.objects.select_related('negociacao__material__empresa', 'negociacao__proponente'), pk=pk
-    )
-    if not recibo.negociacao.participa(request.empresa):
-        raise Http404
-    return render(request, 'negociacoes/recibo.html', {'recibo': recibo})
+    recibo = _recibo_do_participante(request, pk)
+    return render(request, 'negociacoes/recibo.html', {
+        'recibo': recibo,
+        'email_destino': emails.endereco_da_empresa(request.empresa),
+        'email_real': settings.EMAIL_REAL,
+    })
+
+
+LIMITE_REENVIOS_POR_HORA = 5
+
+
+@empresa_obrigatoria
+@require_POST
+def recibo_enviar(request, pk):
+    """Reenvia o recibo só para o e-mail de quem pediu (nunca para a outra empresa)."""
+    recibo = _recibo_do_participante(request, pk)
+    chave = f'recibo-email:{request.user.pk}:{recibo.pk}'
+    cache.add(chave, 0, 3600)
+    if cache.incr(chave) > LIMITE_REENVIOS_POR_HORA:
+        messages.error(request, 'Você já pediu o envio várias vezes. Tente de novo daqui a pouco.')
+        return redirect('recibo', pk=recibo.pk)
+    empresas = [request.empresa]
+    enviados, falhas = emails.enviar_recibo(recibo, empresas, emails.url_do_recibo(recibo, request))
+    _avisar_envio(request, empresas, enviados, falhas, ao_concluir=False)
+    return redirect('recibo', pk=recibo.pk)
 
 
 # ---------- painel de resultados (Etapa 5) ----------
@@ -215,6 +311,7 @@ def resultados(request):
     recentes = negociacoes[:10]
     for n in recentes:
         n.outra = n.outra_parte(empresa)
+        n.papel = n.papel_de(empresa)
     return render(request, 'negociacoes/resultados.html', {
         'dados': calculo.calcular(empresa, negociacoes, custo),
         'periodos': [(chave, rotulo) for chave, (rotulo, _) in calculo.PERIODOS.items()],
@@ -273,7 +370,50 @@ def ao_vivo_negociacao(request, pk):
         .filter(pk=pk).first()
     )
     # quem não participa recebe o mesmo 404 de uma negociação que não existe
-    if neg is None or not neg.participa(request.empresa):
+    if neg is None or not neg.acessivel_por(request.empresa):
         return _json_sem_cache({'erro': 'nao_encontrada'}, status=404)
     pendencias = Negociacao.objects.pendentes_de(request.empresa).count()
     return _json_sem_cache({'v': aovivo.versao_da_negociacao(neg), 'pendencias': pendencias})
+
+
+# ---------- excluir do histórico ----------
+@empresa_obrigatoria
+def excluir_historico(request, pk):
+    """Confirma e tira UMA negociação encerrada do histórico desta empresa."""
+    neg = _carregar(request, pk)
+    if neg.ativa:
+        messages.error(request, 'Só dá para excluir negociações encerradas ou concluídas. Cancele ou conclua esta antes.')
+        return redirect('negociacao_detalhe', pk=neg.pk)
+    if request.method == 'POST':
+        try:
+            neg.ocultar_para(request.empresa)
+        except AcaoInvalida as erro:
+            messages.error(request, str(erro))
+            return redirect('negociacao_detalhe', pk=neg.pk)
+        messages.success(request, 'Negociação removida do seu histórico. A outra empresa continua com a cópia dela.')
+        return redirect('negociacoes_lista')
+    return render(request, 'negociacoes/excluir.html', {'neg': neg, 'outra': neg.outra_parte(request.empresa)})
+
+
+@empresa_obrigatoria
+def limpar_historico(request):
+    """Confirma e tira TODAS as negociações encerradas ou concluídas do histórico desta empresa."""
+    empresa = request.empresa
+    # a lista é sempre recalculada aqui: o navegador não escolhe quais negociações serão excluídas
+    encerradas = [
+        n for n in Negociacao.objects.da_empresa(empresa).select_related('material__empresa', 'proponente') if not n.ativa
+    ]
+    if request.method == 'POST':
+        for n in encerradas:
+            n.ocultar_para(empresa)
+        if encerradas:
+            messages.success(
+                request,
+                f'{len(encerradas)} negociaç{"ão removida" if len(encerradas) == 1 else "ões removidas"} do seu histórico. '
+                'As outras empresas continuam com a cópia delas.',
+            )
+        return redirect('negociacoes_lista')
+    return render(request, 'negociacoes/limpar.html', {
+        'total': len(encerradas),
+        'concluidas': sum(1 for n in encerradas if n.status == Negociacao.CONCLUIDA),
+    })

@@ -1,0 +1,23 @@
+{% extends 'layouts/public.html' %}
+{% block titulo %}Sustentabilidade | Elo Industrial{% endblock %}
+{% block conteudo %}
+{% include 'publico/_cabecalho.html' with eyebrow='Sustentabilidade' titulo_pagina='Reaproveitar antes de descartar' lead='Na economia circular, o que sobra de um processo industrial volta para a cadeia como insumo, em vez de virar descarte.' %}
+<section class="secao-pagina">
+  <div class="largura largura-texto">
+    <h2 class="subtitulo">Por que isso importa</h2>
+    <p>Cada tonelada de material que encontra um novo uso é uma tonelada que não precisa ser descartada, e que pode substituir matéria-prima nova na outra ponta. Para as empresas, isso costuma significar menos custo de descarte e uma fonte alternativa de insumos.</p>
+    <h2 class="subtitulo">O que a plataforma faz</h2>
+    <ul class="marcas">
+      <li>Aproxima quem tem o material de quem precisa dele, priorizando a proximidade para reduzir o transporte.</li>
+      <li>Registra cada negociação e emite um recibo digital quando a entrega é confirmada pelas duas empresas.</li>
+      <li>Mostra, no painel de Resultados, quanto material cada empresa entregou e recebeu (em quilos e toneladas).</li>
+    </ul>
+    <h2 class="subtitulo">O que a plataforma não faz</h2>
+    <p>O Elo Industrial não mede emissões de carbono nem substitui licenças, notas fiscais ou documentos de transporte e destinação de resíduos. Essas obrigações seguem a legislação aplicável, como a Política Nacional de Resíduos Sólidos (Lei nº 12.305/2010), e continuam sendo responsabilidade das empresas envolvidas.</p>
+    <div class="acoes" style="margin-top:2rem;">
+      <a class="btn" href="{% url 'buscar' %}">Explorar materiais</a>
+      <a class="btn btn-contorno" href="{% url 'como_funciona' %}">Como funciona</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -183,13 +183,32 @@ CONTATO_TELEFONE = os.environ.get('CONTATO_TELEFONE', '(61) 2017-3441')
 CONTATO_NOME = os.environ.get('CONTATO_NOME', 'Ouvidoria da ANPD')
 CONTATO_HORARIO = os.environ.get('CONTATO_HORARIO', 'dias úteis, das 9h às 12h e das 14h às 17h')
 
+# E-mail do recibo. Sem EMAIL_HOST, os e-mails só aparecem no terminal do servidor (modo de teste).
+# Para enviar de verdade (exemplo com Gmail): EMAIL_HOST=smtp.gmail.com, EMAIL_HOST_USER=seu@gmail.com e
+# EMAIL_HOST_PASSWORD=<senha de app>. Veja o .env.example.
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '1') != '0'
+EMAIL_TIMEOUT = 10   # segundos: o servidor de e-mail lento não pode travar a confirmação da entrega
+EMAIL_REAL = bool(EMAIL_HOST)
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend' if EMAIL_REAL else 'django.core.mail.backends.console.EmailBackend'
+)
+DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_REMETENTE') or (
+    f'Elo Industrial <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'Elo Industrial <nao-responda@elo-industrial.local>'
+)
+# Endereço público do site, usado nos links dos e-mails (ex.: https://nome-8000.app.github.dev). Se vazio, usa o da requisição.
+SITE_URL = os.environ.get('SITE_URL', '')
+
 # Limites do assistente de dúvidas (aberto a quem ainda não entrou): por pessoa e no site todo, por hora.
 IA_LIMITE_DUVIDAS_POR_HORA = int(os.environ.get('IA_LIMITE_DUVIDAS_POR_HORA', '15'))
 IA_LIMITE_DUVIDAS_GLOBAL = int(os.environ.get('IA_LIMITE_DUVIDAS_GLOBAL', '300'))
 
 
 # App instalável (PWA). Troque o valor quando mudar muita coisa do visual: força os aparelhos a baixar tudo de novo.
-PWA_VERSION = 'etapa9-3'
+PWA_VERSION = 'etapa12-1'
 
 
 # IA: Gemini (Google, tem plano gratuito) ou Claude (Anthropic). Sem nenhuma chave, o site funciona

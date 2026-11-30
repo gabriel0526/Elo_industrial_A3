@@ -132,8 +132,8 @@ class BuscaTests(TestCase):
         resp = self.client.get(reverse('material_detalhe', args=[oferta.pk]))
         self.assertContains(resp, 'Quero PET')
 
-    def test_painel_mostra_quantidade_de_combinacoes(self):
+    def test_meus_anuncios_mostra_quantidade_de_combinacoes(self):
         criar_material(self.b, titulo='Quero madeira', intencao='procura')
         self.client.force_login(self.a.usuario)
-        resp = self.client.get(reverse('painel'))
+        resp = self.client.get(reverse('meus_anuncios'))
         self.assertContains(resp, '1 combinação')

@@ -13,7 +13,7 @@
   function aplicar(escolha) {
     if (escolha === 'claro' || escolha === 'escuro') raiz.setAttribute('data-tema', escolha);
     else raiz.removeAttribute('data-tema');
-    if (meta) meta.setAttribute('content', escuroAgora(escolha) ? '#12171a' : '#2d5c44');
+    if (meta) meta.setAttribute('content', escuroAgora(escolha) ? '#0d1512' : '#15825a');
   }
 
   aplicar(lerEscolha());
