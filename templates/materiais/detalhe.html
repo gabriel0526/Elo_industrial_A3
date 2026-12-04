@@ -34,7 +34,7 @@
   <section class="local-mapa" id="onde-fica">
     <h2>Onde fica</h2>
     <p style="margin:0;">{{ material.empresa.endereco_aproximado }}
-      {% if distancia is not None %}&nbsp;|&nbsp; {% if distancia < 1 %}na sua cidade{% else %}a {{ distancia|floatformat:0 }} km de você{% endif %}{% endif %}</p>
+      {% if distancia is not None %}&nbsp;|&nbsp; {% include '_distancia.html' with d=distancia aprox=distancia_aprox %}{% endif %}</p>
     <p class="ajuda" style="margin:.2rem 0 0;">{% if dono %}É assim que as outras empresas veem o seu endereço.{% else %}O endereço completo é liberado depois que uma negociação é aceita.{% endif %}</p>
     <div class="links">
       <a class="btn btn-contorno" href="{{ material.empresa.url_mapa }}" target="_blank" rel="noopener noreferrer">Ver no Google Maps</a>

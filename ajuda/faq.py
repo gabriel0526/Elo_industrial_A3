@@ -32,8 +32,12 @@ SECOES = [
          'Sim, pelo painel. Editar muda os dados. Desmarcar "Anúncio ativo" tira o anúncio da busca sem apagar. Excluir só é '
          'possível se o anúncio nunca teve negociação.'),
         ('Como encontro materiais perto de mim?',
-         'Em "Buscar materiais" use os filtros de categoria, cidade e estado. O botão "Usar minha localização" ordena pelos mais '
-         'próximos do aparelho. Quem está logado também pode ordenar por "Mais próximos de mim", usando o endereço cadastrado da empresa.'),
+         'Em "Explorar materiais" use os chips de categoria e os filtros. A faixa "Perto de" mostra de onde as distâncias são medidas: do endereço da '
+         'sua empresa (se você estiver logado) ou de onde você está agora, se clicar em "Usar minha localização". Depois escolha "Mais próximos" na ordenação.'),
+        ('Como a distância é calculada? O que significa o "~"?',
+         'A distância é em linha reta, não por estrada. Se a empresa tem o ponto exato guardado (pelo botão "Usar o local onde estou agora", em Minha empresa), '
+         'a conta usa esse ponto. Sem ele, usa o centro da cidade, e então a distância aparece com "~", porque é aproximada. Duas empresas na mesma cidade, sem '
+         'ponto exato, aparecem como "na sua cidade". "Usar minha localização" na busca vale só para aquela busca e não é salvo; o botão de Minha empresa guarda o ponto da empresa quando você salva.'),
         ('O que são as "combinações"?',
          'Para cada anúncio, o sistema sugere anúncios compatíveis da outra ponta (oferta com procura) e dá uma nota de 0 a 100 '
          'considerando distância, volume, modalidade e frequência. Cada combinação mostra os motivos da nota.'),

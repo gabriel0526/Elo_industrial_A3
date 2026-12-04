@@ -40,10 +40,13 @@
   const lat = $('id_latitude');
   const lng = $('id_longitude');
 
-  function mostrarEstado() {
+  const tinhaSalvo = Boolean(lat.value && lng.value);   // já havia um ponto guardado ao abrir a página?
+
+  function mostrarEstado(mensagem) {
     const tem = lat.value && lng.value;
     remover.hidden = !tem;
-    status.textContent = tem ? 'Localização do aparelho salva.' : '';
+    if (mensagem) status.textContent = mensagem;
+    else status.textContent = tem ? 'Ponto exato da empresa guardado.' : '';
   }
   mostrarEstado();
 
@@ -54,17 +57,22 @@
       (pos) => {
         lat.value = pos.coords.latitude.toFixed(6);
         lng.value = pos.coords.longitude.toFixed(6);
-        mostrarEstado();
-        status.textContent = 'Localização capturada (precisão de cerca de ' + Math.round(pos.coords.accuracy) + ' m).';
+        mostrarEstado('Ponto capturado (precisão de cerca de ' + Math.round(pos.coords.accuracy) +
+          ' m). Ele só é guardado quando você salvar o formulário.');
       },
       (erro) => {
         status.textContent = erro.code === 1
-          ? 'A permissão foi negada. Tudo bem: usamos a sua cidade.'
-          : 'Não consegui obter a localização agora. Usamos a sua cidade.';
+          ? 'A permissão foi negada. Tudo bem: usamos o centro da sua cidade.'
+          : 'Não consegui obter a localização agora. Usamos o centro da sua cidade.';
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
   });
 
-  remover.addEventListener('click', () => { lat.value = ''; lng.value = ''; mostrarEstado(); });
+  remover.addEventListener('click', () => {
+    lat.value = ''; lng.value = '';
+    mostrarEstado(tinhaSalvo
+      ? 'Ponto removido. Depois de salvar, as distâncias voltam a usar o centro da cidade.'
+      : 'Ponto removido.');
+  });
 })();

@@ -12,14 +12,34 @@
   </div>
 
   <div class="faixa-local">
-    {% if origem_rotulo %}
-      <span>Perto de: <strong>{{ origem_rotulo }}</strong>.</span>
-      {% if usando_gps %}<a href="{% url 'buscar' %}">Parar de usar a minha localização</a>{% endif %}
-    {% else %}
-      <span>Para ver quem está perto, use a localização do aparelho{% if not user.is_authenticated %} ou entre na sua conta{% endif %}.</span>
-    {% endif %}
-    <button class="btn btn-contorno btn-pequeno" type="button" id="buscar-gps">Usar minha localização</button>
-    <span id="buscar-gps-status" role="status" aria-live="polite"></span>
+    <div class="faixa-local__linha">
+      {% if origem_rotulo %}
+        <span>Perto de: <strong>{{ origem_rotulo }}</strong>.</span>
+        {% if usando_gps %}<a href="{% url 'buscar' %}">Parar de usar a minha localização</a>{% endif %}
+      {% else %}
+        <span>Escolha de onde medir as distâncias.</span>
+      {% endif %}
+      <button class="btn btn-contorno btn-pequeno" type="button" id="buscar-gps">Usar minha localização</button>
+      <span id="buscar-gps-status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="ajuda faixa-local__nota" id="nota-origem">
+      {% if origem_tipo == 'gps' %}
+        Medindo a partir de onde você está agora. Isso vale só para esta busca e não é salvo na sua conta.
+      {% elif origem_tipo == 'empresa_exata' %}
+        Medindo a partir do ponto exato da sua empresa.
+      {% elif origem_tipo == 'empresa_cidade' %}
+        Medindo a partir do centro da cidade da sua empresa, por isso as distâncias aparecem com "~" (aproximadas).
+        Para ficar exato, abra <a href="{% url 'minha_empresa' %}">Minha empresa</a> e use "Usar o local onde estou agora" estando na empresa.
+      {% elif origem_tipo == 'empresa_sem_ponto' %}
+        Não temos as coordenadas de {{ empresa_logada.cidade }}, então não dá para medir a partir da sua empresa.
+        Use "Usar minha localização" ou salve o ponto da empresa em <a href="{% url 'minha_empresa' %}">Minha empresa</a>.
+      {% else %}
+        Use a localização do aparelho{% if not user.is_authenticated %} ou <a href="{% url 'login' %}">entre na sua conta</a> para medir a partir do endereço da sua empresa{% endif %}.
+        Ela vale só para esta busca e não é salva.
+      {% endif %}
+      {% if aviso_proximos %}<strong class="erro">Para ordenar por "Mais próximos" é preciso escolher de onde medir.</strong>{% endif %}
+      As distâncias são em linha reta.
+    </p>
   </div>
 
   <form class="barra-busca" method="get" id="form-busca">

@@ -1,0 +1,1 @@
+{% comment %}Distância em texto. Uso: include com d (distância) e aprox (verdadeiro quando um dos lados é medido pelo centro da cidade, e aí aparece o "~").{% endcomment %}{% if d is not None %}{% if d < 1 %}{% if aprox %}na sua cidade{% else %}a menos de 1 km de você{% endif %}{% else %}a {% if aprox %}~{% endif %}{{ d|floatformat:0 }} km de você{% endif %}{% endif %}

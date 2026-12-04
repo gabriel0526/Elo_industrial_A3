@@ -153,6 +153,7 @@ def material_detalhe(request, pk):
         'dono': dono,
         'minha_negociacao': minha_negociacao,
         'distancia': empresa.distancia_ate(material.empresa) if empresa and not dono else None,
+        'distancia_aprox': not (empresa and empresa.localizacao_precisa and material.empresa.localizacao_precisa),
     })
 
 
@@ -181,16 +182,28 @@ def buscar(request):
 
     # "Perto de onde?": do aparelho (GPS), se a pessoa permitiu; senão, do endereço da empresa logada
     minha_empresa = getattr(request.user, 'empresa', None) if request.user.is_authenticated else None
-    origem, origem_rotulo, usando_gps = None, '', False
+    # origem_tipo diz de onde a distância é medida (a tela explica isso para a pessoa):
+    #   gps | empresa_exata | empresa_cidade | empresa_sem_ponto | nenhuma
+    origem, origem_rotulo, usando_gps, origem_precisa, origem_tipo = None, '', False, False, 'nenhuma'
     lat, lng = _coordenada(filtros.get('lat'), LAT_BRASIL), _coordenada(filtros.get('lng'), LNG_BRASIL)
     if lat is not None and lng is not None:
-        origem, origem_rotulo, usando_gps = (lat, lng), 'a sua localização atual', True
+        origem, origem_rotulo, usando_gps, origem_precisa, origem_tipo = (
+            (lat, lng), 'a sua localização atual (GPS)', True, True, 'gps')
     elif minha_empresa and minha_empresa.ponto:
-        origem, origem_rotulo = minha_empresa.ponto, minha_empresa.endereco_aproximado
+        origem, origem_precisa = minha_empresa.ponto, minha_empresa.localizacao_precisa
+        if origem_precisa:
+            origem_rotulo, origem_tipo = 'a sua empresa (ponto exato)', 'empresa_exata'
+        else:
+            origem_rotulo = f'{minha_empresa.cidade} - {minha_empresa.estado} (centro da cidade)'
+            origem_tipo = 'empresa_cidade'
+    elif minha_empresa:
+        origem_tipo = 'empresa_sem_ponto'
 
     anuncios = list(anuncios)
     for m in anuncios:
         m.distancia = distancia_km(origem, m.empresa.ponto) if origem and m.empresa.ponto else None
+        # só é "exata" se os dois lados têm ponto próprio; senão a conta usa o centro da cidade
+        m.distancia_aprox = not (origem_precisa and m.empresa.localizacao_precisa)
 
     if filtros.get('ordem') == 'proximos' and origem:
         # quem não tem distância calculável vai para o fim da lista
@@ -228,6 +241,8 @@ def buscar(request):
         'consulta': consulta.urlencode(),
         'tem_filtro': any(v for v in so_filtros.values()),
         'proximos_disponivel': bool(origem),
+        'origem_tipo': origem_tipo,
+        'aviso_proximos': filtros.get('ordem') == 'proximos' and not origem,
         'origem_rotulo': origem_rotulo,
         'usando_gps': usando_gps,
         'chips': chips,

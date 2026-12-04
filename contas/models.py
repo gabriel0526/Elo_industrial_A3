@@ -109,6 +109,13 @@ class Empresa(models.Model):
             return None
         return (self.latitude, self.longitude)
 
+    @property
+    def precisao_localizacao(self):
+        """'exata' (GPS), 'cidade' (centro da cidade) ou 'desconhecida' (cidade fora da tabela e sem GPS)."""
+        if self.ponto is None:
+            return 'desconhecida'
+        return 'exata' if self.localizacao_precisa else 'cidade'
+
     def distancia_ate(self, outra):
         """Distância em km até outra empresa, ou None se não der para calcular."""
         if self.ponto and outra.ponto:

@@ -10,7 +10,7 @@
     <p class="card-material__cat">{{ m.get_categoria_display }}</p>
     <h3><a href="{% url 'material_detalhe' m.pk %}">{{ m.titulo }}</a></h3>
     {% if m.descricao %}<p class="card-material__desc">{{ m.descricao|truncatewords:20 }}</p>{% endif %}
-    <p class="card-material__empresa">{{ m.empresa.nome }}, {{ m.empresa.endereco_aproximado }}{% if m.distancia is not None %} &middot; {% if m.distancia < 1 %}na sua cidade{% else %}a {{ m.distancia|floatformat:0 }} km de você{% endif %}{% endif %}</p>
+    <p class="card-material__empresa">{{ m.empresa.nome }}, {{ m.empresa.endereco_aproximado }}{% if m.distancia is not None %} &middot; {% include '_distancia.html' with d=m.distancia aprox=m.distancia_aprox %}{% endif %}</p>
     <div class="card-material__valor">
       <strong>{{ m.quantidade_curta }}</strong>
       <span class="card-material__preco">{{ m.preco_curto }}</span>

@@ -5,7 +5,7 @@
       {{ m.empresa.nome }}, {{ m.empresa.endereco_aproximado }}
       &nbsp;|&nbsp; {{ m.quantidade|floatformat:"-2" }} {{ m.get_unidade_display }}
       {% if m.frequencia != 'unica' %}({{ m.get_frequencia_display|lower }}){% endif %}
-      {% if m.distancia is not None %}&nbsp;|&nbsp; {% if m.distancia < 1 %}na sua cidade{% else %}a {{ m.distancia|floatformat:0 }} km de você{% endif %}{% endif %}
+      {% if m.distancia is not None %}&nbsp;|&nbsp; {% include '_distancia.html' with d=m.distancia aprox=m.distancia_aprox %}{% endif %}
     </p>
   </div>
   <div class="lado">

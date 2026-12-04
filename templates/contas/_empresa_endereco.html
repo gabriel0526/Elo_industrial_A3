@@ -15,10 +15,10 @@
     {% include '_campo.html' with campo=form.estado %}
   </div>
   <div class="gps">
-    <button type="button" class="btn btn-contorno" id="usar-gps">Usar minha localização atual</button>
-    <button type="button" class="btn-link" id="remover-gps" hidden>Remover</button>
+    <button type="button" class="btn btn-contorno" id="usar-gps">Usar o local onde estou agora</button>
+    <button type="button" class="btn-link" id="remover-gps" hidden>Remover o ponto exato</button>
     <span id="gps-status" role="status" aria-live="polite"></span>
-    <p class="ajuda">Opcional. Deixa as distâncias mais exatas. O navegador vai pedir a sua permissão e a localização só é usada para isso.</p>
+    <p class="ajuda">Opcional. Use só se você estiver na empresa neste momento: guardamos esse ponto como o local exato da empresa e as distâncias ficam mais corretas. Sem isso, usamos o centro da cidade. O navegador vai pedir a sua permissão, e o ponto só é guardado quando você salvar o formulário.</p>
   </div>
   {{ form.latitude }}{{ form.longitude }}
 </fieldset>

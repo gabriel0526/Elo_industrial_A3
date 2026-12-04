@@ -44,6 +44,16 @@
     </section>
     <section class="painel-card">
       <h2>Localização</h2>
+      <div class="caixa-precisao precisao-{{ empresa.precisao_localizacao }}">
+        <strong>Como as distâncias são medidas hoje</strong>
+        {% if empresa.precisao_localizacao == 'exata' %}
+          <p>A partir do <strong>ponto exato</strong> da empresa (guardado pelo GPS). As distâncias aparecem sem "~" quando o outro lado também tem ponto exato.</p>
+        {% elif empresa.precisao_localizacao == 'cidade' %}
+          <p>A partir do <strong>centro da cidade</strong> ({{ empresa.cidade }} - {{ empresa.estado }}). Por isso as distâncias aparecem com "~" (aproximadas). Para ficar exato, use "Usar o local onde estou agora" estando na empresa.</p>
+        {% else %}
+          <p><strong>Ainda não dá para medir distâncias.</strong> Não temos as coordenadas de {{ empresa.cidade }} - {{ empresa.estado }}. Use "Usar o local onde estou agora" estando na empresa.</p>
+        {% endif %}
+      </div>
       {% include 'contas/_empresa_endereco.html' %}
     </section>
     <div class="rodape-form">

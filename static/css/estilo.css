@@ -596,3 +596,11 @@ img.avatar, .avatar img { object-fit: cover; width: 100%; height: 100%; }
   .filtro-resultados label { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .lateral { transition: none; } }
+
+/* ---------- localização explicada ---------- */
+.faixa-local { display: block; background: var(--papel); border: 1px solid var(--borda); border-radius: var(--raio); padding: .8rem 1rem; margin-bottom: 1rem; }
+.faixa-local__linha { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
+.faixa-local__nota { margin: .5rem 0 0; font-size: .85rem; }
+.caixa-precisao { border: 1px solid var(--borda); border-left: 6px solid var(--musgo); border-radius: var(--raio-btn); background: var(--creme); padding: .7rem 1rem; margin-bottom: 1rem; }
+.caixa-precisao p { margin: .25rem 0 0; font-size: .92rem; }
+.caixa-precisao.precisao-desconhecida { border-left-color: var(--erro); background: var(--erro-fundo); }
